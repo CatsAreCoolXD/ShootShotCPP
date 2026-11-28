@@ -175,8 +175,6 @@ void DrawStore(float &money, StoreCatalogue* store, Player& player, cg::Font* de
     float dPower = hoveringCosmetic ? hoveringCosmetic->gunPower - gun->gunPower : 0.f;
     float dReloadTime = hoveringCosmetic ? hoveringCosmetic->gunReloadTime - gun->gunReloadTime : 0.f;
 
-    std::cout << std::format("dPower: {}, dReloadTime: {}", dPower, dReloadTime) << std::endl;
-
     std::string gunPowerText = std::format("Power: {:.1f} {}", gun->gunPower + dPower, 
         !hoveringCosmetic ? "" : std::format(
         "({}{:.1f})", (hoveringCosmetic->gunPower > gun->gunPower) ? "+" : "-", std::abs(dPower)
@@ -186,10 +184,6 @@ void DrawStore(float &money, StoreCatalogue* store, Player& player, cg::Font* de
         !hoveringCosmetic ? "" : std::format(
         "({}{:.1f})", (hoveringCosmetic->gunReloadTime > gun->gunReloadTime) ? "+" : "-", std::abs(dReloadTime)
     ));
-
-    if (hoveringCosmetic) {
-        std::cout << "Equipped: " << gun->name << ", hovering over: " << hoveringCosmetic->name << std::endl;
-    }
 
     cg::PushFont(*descriptionFont);
     cg::Text(gunPowerText, cg::Vec2f(startPosX, pos1Y + sizeY), FLAG_USE_SECONDARY_COLOR);
