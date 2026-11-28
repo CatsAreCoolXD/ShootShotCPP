@@ -26,6 +26,9 @@ class Player {
         void Update();
         void Draw();
 
+        // Set the scale of the player. Used in store menu's.
+        void SetScale(float scale) { this->scale = scale; }
+
         void EquipCharacter(CharacterId id);
         void EquipGun(GunId id);
 
@@ -37,6 +40,7 @@ class Player {
     private:
         CosmeticInfo* character = nullptr;
         CosmeticInfo* gun = nullptr;
+        float scale;
 };
 
 class Coin {

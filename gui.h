@@ -239,13 +239,12 @@ inline StoreCatalogue gunStore {
             299,
             Rare,
             0.75f,
-            0.05f,
-            0.1f
+            0.05f
         },
         {
             GIDSawedOffShotgun,
             "Sawed-Off\nShotgun",
-            "A shotgun with it's edge sawed off.\n\n- Spread: You get launched higher..",
+            "A shotgun with it's edge sawed off.",
             "tex/guns/SawedOffShotgun.png",
             199,
             Rare,
@@ -260,7 +259,7 @@ inline StoreCatalogue gunStore {
             29,
             Common,
             1.2f,
-            0.35f
+            0.05f
         },
         {
             GIDFlamethrower,
@@ -270,7 +269,7 @@ inline StoreCatalogue gunStore {
             1499,
             Mythical,
             0.2f,
-            0.f,
+            0.05f,
             0.1f
         },
         {
@@ -278,33 +277,33 @@ inline StoreCatalogue gunStore {
             "Grenade\nLauncher",
             "Shoots grenades that launches you when exploding.\n\n- Grenades: Looks cooler, meaning more style points.",
             "tex/guns/44.png",
-            799,
-            Epic,
+            899,
+            Legendary,
             2.f,
             2.f,
-            0.2f
+            0.1f
         },
         {
             GIDSniperRifle,
             "Sniper\nRifle",
-            "Insane power but insane reloading time.\n\n- Higher Power: More power, more style points.",
+            "Insane power but insane reloading time.\n\n- 360 No Scope: Spin the rifle for more style points.",
             "tex/guns/49.png",
             699,
             Epic,
             3.f,
-            3.f,
-            0.2f
+            2.5f,
+            0.15f
         },
         {
             GIDSniperRifleGreen,
-            "Green Sniper\nRifle",
-            "Same as sniper rifle but green.\n\n- Higher Power: More power, more style points.",
+            "Camo Sniper\nRifle",
+            "Same as sniper rifle but camo.\n\n- 180 No Scope: Spin the rifle for more style points.",
             "tex/guns/50.png",
-            749,
+            849,
             Epic,
             3.f,
-            3.f,
-            0.2f
+            2.5f,
+            0.15f
         },
         {
             GIDBazooka,
@@ -315,7 +314,7 @@ inline StoreCatalogue gunStore {
             Legendary,
             4.f,
             4.f,
-            0.25f
+            0.2f
         },
         {
             GIDSubmachineGun,
@@ -336,7 +335,7 @@ inline StoreCatalogue gunStore {
             Heavenly,
             GUN_VAR_INFINITY,
             0.f,
-            0.1f,
+            0.05f,
             45.f
         },
         {
@@ -354,6 +353,9 @@ inline StoreCatalogue gunStore {
     // Textures are pixel art so scale them appropriatly.
     TSCNearest
 };
+
+inline float maxGunPower = 0.f;
+inline float maxGunReloadTime = 0.f;
 
 inline std::vector<StoreCatalogue*> storeCatalogues = {&characterStore, &gunStore};
 

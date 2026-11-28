@@ -19,7 +19,7 @@ void Player::Draw(){
 
     // Draw 3 sprites for seamless teleportations from one side of the screen to another
     cg::Vec2f ogSize = sprite->GetSize();
-    ScaleTex(sprite, cg::Vec2f(size,size));
+    ScaleTex(sprite, cg::Vec2f(size,size) * scale);
     sprite->SetOrigin(pos - sprite->GetSize() / 2.f);
     cg::Draw(*sprite, FLAG_NO_BORDER);
     cg::Draw(*sprite, sprite->GetOrigin() + cg::Vec2f(cg::GetWindowWidth(), 0.f), sprite->GetSize(), FLAG_NO_BORDER);
@@ -28,9 +28,9 @@ void Player::Draw(){
 
     // Draw shotgun rotated towards the mouse. Todo: integrate this into the CGGL library
     ogSize = gunTex->GetSize();
-    gunTex->Scale(cg::GetWindowWidth() * gun->scale / std::max(ogSize.x, ogSize.y));
+    gunTex->Scale(cg::GetWindowWidth() * gun->scale * scale / std::max(ogSize.x, ogSize.y));
     cg::Vec2f gunSize = gunTex->GetSize();
-    cg::Vec2f origin = pos + cg::Vec2f(size,-size) / 3.f;
+    cg::Vec2f origin = pos + cg::Vec2f(size,-size) * scale / 3.f;
     
     cg::Vec2f mousePos = cg::GetMousePos();
     cg::Vec2f delta = mousePos - origin;
@@ -38,16 +38,18 @@ void Player::Draw(){
     cg::Vec2f dir = delta.Normalized();
     float angle = gun->rotationOffset * (PI / 180.0f);
 
+    // Rotate gun
     float cosA = std::cos(angle);
     float sinA = std::sin(angle);
     dir = cg::Vec2f(
         dir.x * cosA - dir.y * sinA,
         dir.x * sinA + dir.y * cosA
     );
+    cg::Vec2f halfLength = dir * (gunSize.x / 2.f);
     cg::Vec2f right = dir.Right() * gunSize.y / 2.f;
 
     cg::Color color(255,255,255);
-    cg::Vec2f a = origin, b = origin + dir * gunSize.x;
+    cg::Vec2f a = origin - halfLength, b = origin + halfLength;
     cg::Vertex tri1[3] = {
         cg::Vertex(a + right, color, cg::Vec2f(0,0)),
         cg::Vertex(a - right, color, cg::Vec2f(0,1)),

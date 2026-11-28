@@ -96,6 +96,9 @@ int main(){
 
                 player.Update();
                 UpdateCoins(player);
+            } else {
+                player.pos = cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() * 0.825f);
+                if (scene != SceneStore) player.SetScale(1.f);
             }
 
             DrawCoins();
@@ -103,24 +106,25 @@ int main(){
 
             if (scene == SceneStore){
                 static float money = 10000; // Todo
+                player.SetScale(2.f);
                 DrawStore(money, targetStoreCatalogue, player, &smallFont);
             }
 
             if (scene == SceneMainMenu){
                 cg::PushFont(bigFont);
+                cg::PushSecondaryColor(cg::Color(255 - backgroundTint.r, 255 - backgroundTint.g, 255 - backgroundTint.b));
                 cg::Text(menuText, 
                     cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() * 0.65) - cg::MeasureText(menuText) / 2.f,
                     FLAG_USE_SECONDARY_COLOR
                 );
-
+                cg::PopStyle();
                 cg::PopFont();
+                
                 cg::Vec2f size(cg::GetWindowWidth() / 5.f, cg::GetWindowHeight() / 10.f);
                 cg::Vec2f buttonPos = cg::Vec2f(cg::GetWindowSize() / 2.f) - size / 2.f;
                 const float spacing = cg::GetWindowHeight() * 0.05f;
-                if (cg::GUIButton("Start", buttonPos, size)) {
+                if (cg::GUIButton("Start", buttonPos, size))
                     UpdateSceneChange(SceneGame, false);
-                    player.pos = cg::Vec2f(cg::GetWindowSize() / 2.f); 
-                }
 
                 buttonPos.y -= size.y + spacing;
                 if (cg::GUIButton("Character Store", buttonPos, size)) {

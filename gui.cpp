@@ -1,7 +1,7 @@
 #include "gui.h"
 #include "audio.h"
 
-void DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, float &money, Player& player, cg::Font *descriptionFont)
+bool DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, float &money, Player& player, cg::Font *descriptionFont)
 {
     const float spacing = cg::GetWindowWidth() * 0.025f;
     const float padding = spacing / 4.f;
@@ -17,7 +17,7 @@ void DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, float &money
         + buttonSize.y + spacing / 2.f
     );
 
-    cg::Vec2f center = cg::Vec2f(cg::GetWindowSize() / 2.f) - cg::Vec2f(offset, 0.f);
+    cg::Vec2f center = cg::Vec2f(spacing + containerSize.x / 2.f, cg::GetWindowHeight() * 0.35f) - cg::Vec2f(offset, 0.f);
     center.x += (containerSize.x + spacing / 2.f) * index;
 
     cg::RoundedRectangle(center, containerSize, 15, FLAG_CENTERED);
@@ -67,6 +67,14 @@ void DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, float &money
             target = &cosmetic;
     }
     cg::PopStyle();
+
+    cg::Vec2f mousePos = cg::GetMousePos();
+    cg::Vec2f delta = mousePos - center - containerSize / 2.f;
+    delta = delta * -1.f;
+    if (delta.x >= 0 && delta.x < containerSize.x && delta.y >= 0 && delta.y < containerSize.y)
+        return true;
+
+    return false;
 }
 
 void LoadStoreCatalogues(Player& player, float size)
@@ -92,6 +100,12 @@ void LoadStoreCatalogues(Player& player, float size)
 
             std::cout << "Loaded texture for store: \"" << cosmetic.texPath << "\"\n";
 
+            // Set max gun power and reload time
+            if (store->storeId == GunStoreId){
+                if (cosmetic.gunPower != GUN_VAR_INFINITY) maxGunPower = std::max(maxGunPower, cosmetic.gunPower);
+                if (cosmetic.gunReloadTime != GUN_VAR_INFINITY) maxGunReloadTime = std::max(maxGunReloadTime, cosmetic.gunReloadTime);
+            }
+
             if (i > 0) continue;
 
             // Equip default item
@@ -103,6 +117,10 @@ void LoadStoreCatalogues(Player& player, float size)
         // Break line
         std::cout << std::endl;
     }
+
+    std::cout << "Max gun power: " << maxGunPower << std::endl;
+    std::cout << "Max gun reload time: " << maxGunReloadTime << std::endl;
+    std::cout << std::endl;
 }
 
 void FreeStoreCatalogues(){
@@ -124,13 +142,81 @@ void DrawStore(float &money, StoreCatalogue* store, Player& player, cg::Font* de
 
     offset = std::clamp(offset, 0.f, store->nItems * cg::GetWindowWidth() * 0.225f);
 
-    for (int i = 0; i < store->nItems; i++)
-        DrawStoreItem(store->cosmeticsInfo[i], offset, i, money, player, descriptionFont);
+    CosmeticInfo* hoveringCosmetic = nullptr;
+    for (int i = 0; i < store->nItems; i++) {
+        if (DrawStoreItem(store->cosmeticsInfo[i], offset, i, money, player, descriptionFont))
+            hoveringCosmetic = &store->cosmeticsInfo[i];
+    }
 
-    const cg::Vec2f backButtonCenter = cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() * 0.9f);
-    const cg::Vec2f backButtonSize = cg::Vec2f(cg::GetWindowWidth() / 5.f, cg::GetWindowHeight() * 0.1f);
-    if (cg::GUIButton("Return to menu", backButtonCenter, backButtonSize, FLAG_CENTERED))
+    const cg::Vec2f backButtonCenter = cg::Vec2f(cg::GetWindowWidth() * 0.05f, cg::GetWindowHeight() - cg::GetWindowWidth() * 0.05f);
+    const cg::Vec2f backButtonSize = cg::Vec2f(cg::GetWindowWidth() * 0.05f, cg::GetWindowWidth() * 0.05f);
+    if (cg::GUIButton("X", backButtonCenter, backButtonSize, FLAG_CENTERED))
         UpdateSceneChange(SceneMainMenu, false);
+
+    if (store->storeId != GunStoreId) return;
+
+    // Draw gun comparison
+    const cg::Vec2f statsSize = cg::Vec2f(cg::GetWindowSize()) * 0.2f;
+    const cg::Vec2f statsPos = cg::Vec2f(cg::GetWindowSize()) * 0.85f;
+    cg::RoundedRectangle(statsPos, statsSize, 15, FLAG_CENTERED);
+
+    const float spacing = cg::GetWindowWidth() * 0.02f;
+    const float barMaxWidth = statsSize.x - spacing / 2.f;
+    const float pos1Y = statsPos.y + statsSize.y * 0.25f;
+    const float pos2Y = statsPos.y - statsSize.y * 0.25f;
+    const float sizeY = statsSize.y * 0.125f;
+
+    const float startPosX = statsPos.x - statsSize.x / 2.f + spacing;
+    
+    CosmeticInfo* gun = player.GetCurrentGun();
+    const float currentGunPowerWidth = gun->gunPower / maxGunPower * barMaxWidth;
+    const float currentGunReloadTimeWidth = gun->gunReloadTime / maxGunReloadTime * barMaxWidth;
+
+    float dPower = hoveringCosmetic ? hoveringCosmetic->gunPower - gun->gunPower : 0.f;
+    float dReloadTime = hoveringCosmetic ? hoveringCosmetic->gunReloadTime - gun->gunReloadTime : 0.f;
+
+    std::cout << std::format("dPower: {}, dReloadTime: {}", dPower, dReloadTime) << std::endl;
+
+    std::string gunPowerText = std::format("Power: {:.1f} {}", gun->gunPower + dPower, 
+        !hoveringCosmetic ? "" : std::format(
+        "({}{:.1f})", (hoveringCosmetic->gunPower > gun->gunPower) ? "+" : "-", std::abs(dPower)
+    ));
+
+    std::string gunReloadTimeText = std::format("Reload Time: {:.1f} seconds {}", gun->gunReloadTime + dReloadTime, 
+        !hoveringCosmetic ? "" : std::format(
+        "({}{:.1f})", (hoveringCosmetic->gunReloadTime > gun->gunReloadTime) ? "+" : "-", std::abs(dReloadTime)
+    ));
+
+    if (hoveringCosmetic) {
+        std::cout << "Equipped: " << gun->name << ", hovering over: " << hoveringCosmetic->name << std::endl;
+    }
+
+    cg::PushFont(*descriptionFont);
+    cg::Text(gunPowerText, cg::Vec2f(startPosX, pos1Y + sizeY), FLAG_USE_SECONDARY_COLOR);
+    cg::Text(gunReloadTimeText, cg::Vec2f(startPosX, pos2Y + sizeY), FLAG_USE_SECONDARY_COLOR);
+    cg::PopFont();
+
+    cg::Rectangle(cg::Vec2f(startPosX, pos1Y - sizeY / 2.f), cg::Vec2f(currentGunPowerWidth, sizeY), FLAG_USE_SECONDARY_COLOR);
+    cg::Rectangle(cg::Vec2f(startPosX, pos2Y - sizeY / 2.f), cg::Vec2f(currentGunReloadTimeWidth, sizeY), FLAG_USE_SECONDARY_COLOR);
+
+    if (!hoveringCosmetic) return;
+
+    const float hoveringGunPowerWidth = hoveringCosmetic->gunPower / maxGunPower * barMaxWidth;
+    const float hoveringGunReloadTimeWidth = hoveringCosmetic->gunReloadTime / maxGunReloadTime * barMaxWidth;
+
+    if (hoveringGunPowerWidth != currentGunPowerWidth){
+        if (hoveringGunPowerWidth > currentGunPowerWidth) cg::PushSecondaryColor(cg::Color(50,255,50));
+        else cg::PushSecondaryColor(cg::Color(255,50,50));
+        cg::Rectangle(cg::Vec2f(startPosX + currentGunPowerWidth, pos1Y - sizeY / 2.f), cg::Vec2f(hoveringGunPowerWidth - currentGunPowerWidth, sizeY), FLAG_USE_SECONDARY_COLOR | FLAG_NO_BORDER);
+        cg::PopStyle();
+    }
+
+    if (hoveringGunReloadTimeWidth != currentGunReloadTimeWidth){
+        if (hoveringGunReloadTimeWidth > currentGunReloadTimeWidth) cg::PushSecondaryColor(cg::Color(50,255,50));
+        else cg::PushSecondaryColor(cg::Color(255,50,50));
+        cg::Rectangle(cg::Vec2f(startPosX + currentGunReloadTimeWidth, pos2Y - sizeY / 2.f), cg::Vec2f(hoveringGunReloadTimeWidth - currentGunReloadTimeWidth, sizeY), FLAG_USE_SECONDARY_COLOR | FLAG_NO_BORDER);
+        cg::PopStyle();
+    }
 }
 
 void DrawLeaderboard(Highscore playerHighscore, cg::Texture* playerTex)
