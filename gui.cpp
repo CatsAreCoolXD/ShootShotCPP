@@ -169,19 +169,26 @@ void DrawStore(float &money, StoreCatalogue* store, Player& player, cg::Font* de
     const float startPosX = statsPos.x - statsSize.x / 2.f + spacing;
     
     CosmeticInfo* gun = player.GetCurrentGun();
-    const float currentGunPowerWidth = gun->gunPower / maxGunPower * barMaxWidth;
+    const float currentGunPowerWidth = gun->gunPower == GUN_VAR_INFINITY ? barMaxWidth : gun->gunPower / maxGunPower * barMaxWidth;
     const float currentGunReloadTimeWidth = gun->gunReloadTime / maxGunReloadTime * barMaxWidth;
 
     float dPower = hoveringCosmetic ? hoveringCosmetic->gunPower - gun->gunPower : 0.f;
     float dReloadTime = hoveringCosmetic ? hoveringCosmetic->gunReloadTime - gun->gunReloadTime : 0.f;
 
-    std::string gunPowerText = std::format("Power: {:.1f} {}", gun->gunPower + dPower, 
-        !hoveringCosmetic ? "" : std::format(
+    std::string gunPowerText = std::format("Power: {:.1f} {}", 
+        gun->gunPower + dPower, 
+        (dPower == 0.f) ? "" : std::format(
         "({}{:.1f})", (hoveringCosmetic->gunPower > gun->gunPower) ? "+" : "-", std::abs(dPower)
     ));
 
-    std::string gunReloadTimeText = std::format("Reload Time: {:.1f} seconds {}", gun->gunReloadTime + dReloadTime, 
-        !hoveringCosmetic ? "" : std::format(
+    if (gun->gunPower == GUN_VAR_INFINITY && dPower == 0.f) gunPowerText = "Power: Infinity";
+    else if (hoveringCosmetic && hoveringCosmetic->gunPower == GUN_VAR_INFINITY && gun->gunPower != GUN_VAR_INFINITY) gunPowerText = "Power: Infinity (+Infinity)";
+    else if (hoveringCosmetic && gun != hoveringCosmetic && gun->gunPower == GUN_VAR_INFINITY) 
+        gunPowerText = std::format("Power: {:.1f} (-Infinity)", hoveringCosmetic->gunPower);
+
+    std::string gunReloadTimeText = std::format("Reload Time: {:.1f} seconds {}", 
+        gun->gunReloadTime + dReloadTime, 
+        (dReloadTime == 0.f) ? "" : std::format(
         "({}{:.1f})", (hoveringCosmetic->gunReloadTime > gun->gunReloadTime) ? "+" : "-", std::abs(dReloadTime)
     ));
 
@@ -190,12 +197,12 @@ void DrawStore(float &money, StoreCatalogue* store, Player& player, cg::Font* de
     cg::Text(gunReloadTimeText, cg::Vec2f(startPosX, pos2Y + sizeY), FLAG_USE_SECONDARY_COLOR);
     cg::PopFont();
 
-    cg::Rectangle(cg::Vec2f(startPosX, pos1Y - sizeY / 2.f), cg::Vec2f(currentGunPowerWidth, sizeY), FLAG_USE_SECONDARY_COLOR);
-    cg::Rectangle(cg::Vec2f(startPosX, pos2Y - sizeY / 2.f), cg::Vec2f(currentGunReloadTimeWidth, sizeY), FLAG_USE_SECONDARY_COLOR);
+    cg::Rectangle(cg::Vec2f(startPosX, pos1Y - sizeY / 2.f), cg::Vec2f(currentGunPowerWidth, sizeY), FLAG_USE_SECONDARY_COLOR | FLAG_NO_BORDER);
+    cg::Rectangle(cg::Vec2f(startPosX, pos2Y - sizeY / 2.f), cg::Vec2f(currentGunReloadTimeWidth, sizeY), FLAG_USE_SECONDARY_COLOR | FLAG_NO_BORDER);
 
     if (!hoveringCosmetic) return;
 
-    const float hoveringGunPowerWidth = hoveringCosmetic->gunPower / maxGunPower * barMaxWidth;
+    const float hoveringGunPowerWidth = hoveringCosmetic->gunPower == GUN_VAR_INFINITY ? barMaxWidth : hoveringCosmetic->gunPower / maxGunPower * barMaxWidth;
     const float hoveringGunReloadTimeWidth = hoveringCosmetic->gunReloadTime / maxGunReloadTime * barMaxWidth;
 
     if (hoveringGunPowerWidth != currentGunPowerWidth){

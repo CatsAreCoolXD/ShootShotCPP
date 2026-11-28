@@ -348,6 +348,7 @@ inline StoreCatalogue gunStore {
             GUN_VAR_INFINITY,
             0.f
         }
+        // Another gun that teleports player to cursor on click
     },
 
     // Textures are pixel art so scale them appropriatly.
