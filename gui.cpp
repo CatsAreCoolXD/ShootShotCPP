@@ -200,6 +200,9 @@ void DrawStore(float &money, StoreCatalogue* store, Player& player, cg::Font* de
     cg::Rectangle(cg::Vec2f(startPosX, pos1Y - sizeY / 2.f), cg::Vec2f(currentGunPowerWidth, sizeY), FLAG_USE_SECONDARY_COLOR | FLAG_NO_BORDER);
     cg::Rectangle(cg::Vec2f(startPosX, pos2Y - sizeY / 2.f), cg::Vec2f(currentGunReloadTimeWidth, sizeY), FLAG_USE_SECONDARY_COLOR | FLAG_NO_BORDER);
 
+    cg::UnfilledRectangle(cg::Vec2f(startPosX, pos1Y - sizeY / 2.f), cg::Vec2f(barMaxWidth, sizeY), 1, FLAG_USE_SECONDARY_COLOR);
+    cg::UnfilledRectangle(cg::Vec2f(startPosX, pos2Y - sizeY / 2.f), cg::Vec2f(barMaxWidth, sizeY), 1, FLAG_USE_SECONDARY_COLOR);
+
     if (!hoveringCosmetic) return;
 
     const float hoveringGunPowerWidth = hoveringCosmetic->gunPower == GUN_VAR_INFINITY ? barMaxWidth : hoveringCosmetic->gunPower / maxGunPower * barMaxWidth;
