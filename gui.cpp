@@ -161,7 +161,7 @@ void DrawStore(float &money, StoreCatalogue* store, Player& player, cg::Font* de
     cg::RoundedRectangle(statsPos, statsSize, 15, FLAG_CENTERED);
 
     const float spacing = cg::GetWindowWidth() * 0.02f;
-    const float barMaxWidth = statsSize.x - spacing / 2.f;
+    const float barMaxWidth = statsSize.x - spacing * 2.f;
     const float pos1Y = statsPos.y + statsSize.y * 0.25f;
     const float pos2Y = statsPos.y - statsSize.y * 0.25f;
     const float sizeY = statsSize.y * 0.125f;
