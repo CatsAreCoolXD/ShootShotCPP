@@ -125,7 +125,7 @@ inline StoreCatalogue characterStore {
             "Cold Face",
             "Someone turn the AC off!\n\n- Freezing: Time moves slower.",
             "tex/characters/coldface.png",
-            99,
+            449,
             Common
         },
         {
@@ -133,23 +133,23 @@ inline StoreCatalogue characterStore {
             "Crying Face",
             "Become #1 on the leaderboard to shush them.\n\n- Propelling Tears:\nLaunches tears that decrease your gravity.",
             "tex/characters/cryingface.png",
-            69,
+            499,
             Common
         },
         {
             CIDFlabbergasted,
             "Flabbergasted",
-            "What are they shocked at?!\n\n- Shocked: Coins are worth +1.",
+            "What are they shocked at?!\n\n- Shocked: Coins are worth +2.",
             "tex/characters/flabbergasted.png",
-            199,
+            1999,
             Rare
         },
         {
             CIDSkull,
             "Skull",
-            ":skull:\n\n- Undead: Immune to death but coins are nerfed.",
+            ":skull:\n\n- Undead: Immune to death but coins are nerfed.", // To be changed
             "tex/characters/skull.png",
-            499,
+            4499,
             Epic
         },
         {
@@ -157,7 +157,7 @@ inline StoreCatalogue characterStore {
             "Verity",
             "Ask him anything! He knows everything.\n\n- Verity: Predicts what's coming next.",
             "tex/characters/verity.png",
-            999,
+            9999,
             Legendary
         },
         {
@@ -165,7 +165,7 @@ inline StoreCatalogue characterStore {
             "Angry Face",
             "Why'd you make them mad??\n\n- Rage: Speeds up time.",
             "tex/characters/angryface.png",
-            599,
+            3999,
             Epic
         },
         {
@@ -173,7 +173,7 @@ inline StoreCatalogue characterStore {
             "Psychopath",
             "Who knows what they're up to...\n\n- Crazy: On RMB, teleport to the nearest coin.",
             "tex/characters/psychopath.png",
-            1299,
+            11999,
             Legendary
         },
         {
@@ -181,7 +181,7 @@ inline StoreCatalogue characterStore {
             "Dinosaur",
             "They look stupid.\n\n- Apex Predator: Coins run away from you,\nbut they're worth more.",
             "tex/characters/dinosaur.png",
-            549,
+            4999,
             Epic
         },
         {
@@ -189,7 +189,7 @@ inline StoreCatalogue characterStore {
             "Laughing Face",
             "They're just here to have fun :)\n\n- Curious: You attract coins, but they're worth less.",
             "tex/characters/laughing.png",
-            549,
+            4499,
             Epic
         },
         {
@@ -197,7 +197,7 @@ inline StoreCatalogue characterStore {
             "Aga",
             "Aga.\n\n- Aga: Aga.",
             "tex/characters/aga.png",
-            1999,
+            29999,
             Mythical
         }
     },
@@ -227,7 +227,7 @@ inline StoreCatalogue gunStore {
             "Rusty Barrel",
             "An old, rusty and boring shotgun.",
             "tex/guns/shotgun.png",
-            99,
+            699,
             Common,
             1.5f,
             0.6f
@@ -237,7 +237,7 @@ inline StoreCatalogue gunStore {
             "AK-47",
             "Powerful assault rifle. Shoots very fast.",
             "tex/guns/AK47.png",
-            299,
+            2199,
             Rare,
             0.75f,
             0.05f
@@ -247,7 +247,7 @@ inline StoreCatalogue gunStore {
             "Sawed-Off\nShotgun",
             "A shotgun with it's edge sawed off.",
             "tex/guns/SawedOffShotgun.png",
-            199,
+            1499,
             Rare,
             2.f,
             0.6f
@@ -257,7 +257,7 @@ inline StoreCatalogue gunStore {
             "Revolver",
             "A revolver recovered from the 19th century. It's old.\n\n- Old Age: 1 in 10 chance for the gun not to work.",
             "tex/guns/Revolver.png",
-            29,
+            399,
             Common,
             1.2f,
             0.05f
@@ -267,7 +267,7 @@ inline StoreCatalogue gunStore {
             "Flamethrower",
             "Propels you with fire. Might be a bit unstable.\n\n- Extreme Heat: Coins melt into pure gold because of\nthe flamethrower's flames, making them worth more.",
             "tex/guns/38.png",
-            1499,
+            27999,
             Mythical,
             0.2f,
             0.05f,
@@ -278,7 +278,7 @@ inline StoreCatalogue gunStore {
             "Grenade\nLauncher",
             "Shoots grenades that launches you when exploding.\n\n- Grenades: Looks cooler, meaning more style points.",
             "tex/guns/44.png",
-            899,
+            9999,
             Legendary,
             2.f,
             2.f,
@@ -289,7 +289,7 @@ inline StoreCatalogue gunStore {
             "Sniper\nRifle",
             "Insane power but insane reloading time.\n\n- 360 No Scope: Spin the rifle for more style points.",
             "tex/guns/49.png",
-            699,
+            4499,
             Epic,
             3.f,
             2.5f,
@@ -300,7 +300,7 @@ inline StoreCatalogue gunStore {
             "Camo Sniper\nRifle",
             "Same as sniper rifle but camo.\n\n- 180 No Scope: Spin the rifle for more style points.",
             "tex/guns/50.png",
-            849,
+            4999,
             Epic,
             3.f,
             2.5f,
@@ -311,7 +311,7 @@ inline StoreCatalogue gunStore {
             "Bazooka",
             "Shoots missiles.\n\n- Big Boy: Launches you twice when shooting.\nLong reload time.",
             "tex/guns/45.png",
-            1099,
+            10999,
             Legendary,
             4.f,
             4.f,
@@ -322,7 +322,7 @@ inline StoreCatalogue gunStore {
             "Submachine Gun",
             "Shoots really fast but has low power.",
             "tex/guns/15.png",
-            399,
+            1799,
             Rare,
             0.3f,
             0.085f
@@ -332,7 +332,7 @@ inline StoreCatalogue gunStore {
             "Laser Gun",
             "Gravity is a thing of the past.",
             "tex/guns/Icon29_19.png",
-            2499,
+            49999,
             Heavenly,
             GUN_VAR_INFINITY,
             0.f,
@@ -342,12 +342,14 @@ inline StoreCatalogue gunStore {
         {
             GIDGasterBlaster,
             "Gaster Blaster",
-            "Very, very interesting.",
+            "Very, very interesting.\n\n- Opposite Blast: Launches you at your cursor.\n- Photons Reading Negative:\nDark energy gives more style points.",
             "tex/guns/gasterblaster.png",
-            6666,
+            66666,
             Heavenly,
-            GUN_VAR_INFINITY,
-            0.f
+            2.f,
+            0.f,
+            0.05f,
+            180.f
         }
         // Another gun that teleports player to cursor on click
     },

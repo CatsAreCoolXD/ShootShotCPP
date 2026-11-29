@@ -82,7 +82,13 @@ inline const std::vector<cg::Color> backgroundColors = {
 };
 
 inline void NewBackgroundColor(){
-    backgroundTint = backgroundColors[rand() % backgroundColors.size()];
+    cg::Color ogColor = backgroundTint;
+
+    // Garantee a change of color
+    while (true){
+        backgroundTint = backgroundColors[rand() % backgroundColors.size()];
+        if (backgroundTint != ogColor) break;
+    }
 }
 
 void GenerateCoin();

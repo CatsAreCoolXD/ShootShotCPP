@@ -20,7 +20,7 @@ int main(){
         cg::PushPrimaryColor(cg::Color(255, 243, 176));
         cg::PushSecondaryColor(cg::Color(51, 92, 103));
 
-        cg::Font font("Fonts/Roboto.ttf", 50);
+        cg::Font font("Fonts/Roboto.ttf", 45);
         cg::Font smallFont("Fonts/Roboto.ttf", 16);
         cg::Font bigFont("Fonts/Roboto.ttf", 100);
         cg::Font scoreFont("Fonts/ArchivoBlack-Regular.ttf", 200);
@@ -145,6 +145,10 @@ int main(){
                 }
 
                 DrawLeaderboard(playerHighscore, player.GetCurrentCharacter()->tex);
+            }
+
+            if (cg::GetKeyDown(KEY_T)){
+                money += 500;
             }
 
             // Todo: Make a death screen with stuff like revive, unlock a new character etc
