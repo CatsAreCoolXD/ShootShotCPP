@@ -144,6 +144,9 @@ void GameOver()
 {
     cg::Play(failSfx);
     UpdateSceneChange(SceneDeathScreen, false);
+    timeSinceDeath = -0.25; // Wait x amount of seconds before unloading score into money
+    moneyQueue = score;
+    ogMoney = money;
     std::cout << "Game Over!\n";
 }
 

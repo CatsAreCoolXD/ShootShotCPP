@@ -49,6 +49,11 @@ class Coin {
         cg::Vec2f pos;
 };
 
+inline int ogMoney = 0;
+inline int money = 0;
+inline double timeSinceDeath = 0;
+inline int moneyQueue = 0;
+
 inline int score = 0;
 inline int coinsCollected = 0;
 inline std::vector<Coin> coins;
@@ -107,11 +112,11 @@ inline std::vector<Highscore> highscores = {
     Highscore{"Sam Altman", 999},
     Highscore{"Jack Black", 866},
     Highscore{"Donald Duck", 666},
-    Highscore{"MrBeast", 549},
-    Highscore{"Horror Skunx", 476},
-    Highscore{"Captain Sparklez", 322},
-    Highscore{"Judelow", 301},
-    Highscore{"Elon Musk", 265},
+    Highscore{"MrBeast", 232},
+    Highscore{"Horror Skunx", 120},
+    Highscore{"Captain Sparklez", 50},
+    Highscore{"Judelow", 5},
+    Highscore{"Elon Musk", 3},
 };
 
 void LoadHighscoreProfiles();

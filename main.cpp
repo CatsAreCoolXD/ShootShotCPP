@@ -82,6 +82,13 @@ int main(){
             background.SetTint(backgroundTint);
             cg::Draw(background);
 
+            cg::Color backgroundInverseColor = cg::Color(255 - backgroundTint.r, 255 - backgroundTint.g, 255 - backgroundTint.b);
+            if (scene == SceneMainMenu || scene == SceneStore){
+                cg::PushPrimaryColor(backgroundInverseColor);
+                cg::Text("Money: $" + std::to_string(money), cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() * 0.95f), FLAG_CENTERED);
+                cg::PopStyle();
+            }
+
             if (scene != SceneGame && cg::GetMouseButtonDown(MOUSE_BUTTON_LEFT)){
                 cg::Play(clickSfx, 10.f);
             }
@@ -105,14 +112,13 @@ int main(){
             player.Draw();
 
             if (scene == SceneStore){
-                static float money = 10000; // Todo
                 player.SetScale(2.f);
-                DrawStore(money, targetStoreCatalogue, player, &smallFont);
+                DrawStore(targetStoreCatalogue, player, &smallFont);
             }
 
             if (scene == SceneMainMenu){
                 cg::PushFont(bigFont);
-                cg::PushSecondaryColor(cg::Color(255 - backgroundTint.r, 255 - backgroundTint.g, 255 - backgroundTint.b));
+                cg::PushSecondaryColor(backgroundInverseColor);
                 cg::Text(menuText, 
                     cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() * 0.65) - cg::MeasureText(menuText) / 2.f,
                     FLAG_USE_SECONDARY_COLOR
@@ -143,9 +149,8 @@ int main(){
 
             // Todo: Make a death screen with stuff like revive, unlock a new character etc
             if (scene == SceneDeathScreen){
-                playerHighscore.score = std::max(playerHighscore.score, score);
-                score = 0;
-                UpdateSceneChange(SceneMainMenu, false);
+                DrawDeathScreen(playerHighscore);
+                DrawLeaderboard(playerHighscore, player.GetCurrentCharacter()->tex);
             }
 
             std::string fpsText = (std::string)"FPS: " + std::to_string(int(cg::GetAverageFPS()));

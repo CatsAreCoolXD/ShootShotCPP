@@ -1,7 +1,7 @@
 #include "gui.h"
 #include "audio.h"
 
-bool DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, float &money, Player& player, cg::Font *descriptionFont)
+bool DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, Player& player, cg::Font *descriptionFont)
 {
     const float spacing = cg::GetWindowWidth() * 0.025f;
     const float padding = spacing / 4.f;
@@ -58,6 +58,7 @@ bool DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, float &money
     if (cg::GUIButton(buttonText, buyButtonPos, buttonSize, FLAG_CENTERED)){
         if (!cosmetic.owned && money >= cosmetic.price){
             std::cout << "Bought " << cosmetic.name << ".\n";
+            money -= cosmetic.price;
             cosmetic.owned = true;
             cg::Sound* purchaseSound = (rand() % 2) == 0 ? purchase1 : purchase2;
             cg::Play(purchaseSound, 2.f);
@@ -135,7 +136,7 @@ void FreeStoreCatalogues(){
     }
 }
 
-void DrawStore(float &money, StoreCatalogue* store, Player& player, cg::Font* descriptionFont)
+void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont)
 {
     static float offset = 0;
     offset += cg::GetMouseScroll().y * -50;
@@ -144,7 +145,7 @@ void DrawStore(float &money, StoreCatalogue* store, Player& player, cg::Font* de
 
     CosmeticInfo* hoveringCosmetic = nullptr;
     for (int i = 0; i < store->nItems; i++) {
-        if (DrawStoreItem(store->cosmeticsInfo[i], offset, i, money, player, descriptionFont))
+        if (DrawStoreItem(store->cosmeticsInfo[i], offset, i, player, descriptionFont))
             hoveringCosmetic = &store->cosmeticsInfo[i];
     }
 
@@ -155,7 +156,8 @@ void DrawStore(float &money, StoreCatalogue* store, Player& player, cg::Font* de
 
     if (store->storeId != GunStoreId) return;
 
-    // Draw gun comparison
+    /* GUN COMPARISON BARS GUI */
+
     const cg::Vec2f statsSize = cg::Vec2f(cg::GetWindowSize()) * 0.2f;
     const cg::Vec2f statsPos = cg::Vec2f(cg::GetWindowSize()) * 0.85f;
     cg::RoundedRectangle(statsPos, statsSize, 15, FLAG_CENTERED);
@@ -290,4 +292,38 @@ void DrawLeaderboard(Highscore playerHighscore, cg::Texture* playerTex)
         cg::Text(score, cg::Vec2f(pos.x + size.x - cg::MeasureText(score).x - spacing / 2.f, pos.y + cg::MeasureText(score).y / 2.f), FLAG_USE_SECONDARY_COLOR);
     }
     cg::PopFont();
+}
+
+void DrawDeathScreen(Highscore& playerHighscore){
+    const cg::Vec2f center = cg::Vec2f(cg::GetWindowSize() / 2.f);
+    const cg::Vec2f size = cg::Vec2f(cg::GetWindowHeight() * 1.25f, cg::GetWindowWidth()) / 4.f;
+
+    cg::RoundedRectangle(center, size, 15, FLAG_CENTERED);
+
+    cg::Text("You Died!", center + cg::Vec2f(0, size.y * 0.35f), FLAG_CENTERED | FLAG_USE_SECONDARY_COLOR);
+
+    const double duration = 3;
+    timeSinceDeath = std::min(timeSinceDeath + cg::GetDeltaTime(), duration);
+    double t = std::max(0.0, timeSinceDeath / duration);
+
+    score = moneyQueue * (1.f - (std::cbrt(t)));
+    money = ogMoney + moneyQueue - moneyQueue * (1.f - (std::cbrt(t)));
+
+    playerHighscore.score = std::max(playerHighscore.score, moneyQueue - score);
+
+    cg::Text(std::format("Score: {}\n${} (+${})", moneyQueue, money, moneyQueue - money + ogMoney), center + cg::Vec2f(0.f, size.y * 0.15f), FLAG_CENTERED | FLAG_USE_SECONDARY_COLOR);
+
+    if (cg::GUIButton("Retry", cg::Vec2f(center.x, center.y - size.y * 0.15f), cg::Vec2f(size.x * 0.75f, size.y * 0.15f), FLAG_CENTERED)){
+        playerHighscore.score = std::max(playerHighscore.score, moneyQueue);
+        money += score;
+        score = 0;
+        UpdateSceneChange(SceneGame, false);
+    }
+
+    if (cg::GUIButton("Menu", cg::Vec2f(center.x, center.y - size.y * 0.35f), cg::Vec2f(size.x * 0.75f, size.y * 0.15f), FLAG_CENTERED)){
+        playerHighscore.score = std::max(playerHighscore.score, moneyQueue);
+        money += score;
+        score = 0;
+        UpdateSceneChange(SceneMainMenu, false);
+    }
 }

@@ -19,6 +19,7 @@ enum StoreId {
     CharacterStoreId,
     GunStoreId
 };
+
 struct CosmeticInfo {
     int id;
     std::string name;
@@ -363,8 +364,10 @@ inline std::vector<StoreCatalogue*> storeCatalogues = {&characterStore, &gunStor
 void LoadStoreCatalogues(Player& player, float size);
 void FreeStoreCatalogues();
 
-void DrawStore(float& money, StoreCatalogue* store, Player& player, cg::Font* descriptionFont);
+void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont);
 
 void DrawLeaderboard(Highscore playerHighscore, cg::Texture* playerTex);
+
+void DrawDeathScreen(Highscore& playerHighscore);
 
 #endif
