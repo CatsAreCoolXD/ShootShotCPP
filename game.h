@@ -63,6 +63,8 @@ inline void AddCoin(cg::Vec2f pos) {
     coins.emplace_back(pos);
 }
 
+inline bool blockGunFire = false;
+
 void GameOver();
 
 void ScaleTex(cg::Texture* tex, cg::Vec2f targetSize);

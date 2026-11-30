@@ -338,6 +338,7 @@ void DrawDeathScreen(Highscore& playerHighscore){
         playerHighscore.score = std::max(playerHighscore.score, moneyQueue);
         money += score;
         score = 0;
+        blockGunFire = true;
         UpdateSceneChange(SceneGame, false);
     }
 

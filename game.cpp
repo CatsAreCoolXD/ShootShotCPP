@@ -31,6 +31,9 @@ void Player::Draw(){
     gunTex->Scale(cg::GetWindowWidth() * gun->scale * scale / std::max(ogSize.x, ogSize.y));
     cg::Vec2f gunSize = gunTex->GetSize();
     cg::Vec2f origin = pos + cg::Vec2f(size,-size) * scale / 3.f;
+
+    // Scale gun based on if it's reloading
+    gunSize.x *= std::min(timeSinceGunFire / gun->gunReloadTime, 1.0);
     
     cg::Vec2f mousePos = cg::GetMousePos();
     cg::Vec2f delta = mousePos - origin;
@@ -102,7 +105,7 @@ void Player::Update(){
     velocity = velocity + accel * cg::GetDeltaTime();
 
     constexpr float maxBoost = 500.f;
-    if (scene == SceneGame && cg::IsMouseButtonDown(MOUSE_BUTTON_LEFT) && timeSinceGunFire > gun->gunReloadTime && pos.y < cg::GetWindowHeight()){
+    if (!blockGunFire && scene == SceneGame && cg::IsMouseButtonDown(MOUSE_BUTTON_LEFT) && timeSinceGunFire > gun->gunReloadTime && pos.y < cg::GetWindowHeight()){
         cg::Vec2f delta = pos - cg::Vec2f(cg::GetMousePos());
         float intensity = 200.f * gun->gunPower;//std::min(delta.Length(), maxBoost) * gun->gunPower;
         timeSinceGunFire = 0.f;
@@ -160,6 +163,7 @@ void GameOver()
     cg::Play(failSfx);
     UpdateSceneChange(SceneDeathScreen, false);
     timeSinceDeath = -0.25; // Wait x amount of seconds before unloading score into money
+    timeSinceGunFire = GUN_VAR_INFINITY; // Reset reloading
     moneyQueue = score;
     ogMoney = money;
     std::cout << "Game Over!\n";

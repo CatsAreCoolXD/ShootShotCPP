@@ -248,7 +248,8 @@ inline StoreCatalogue gunStore {
             2199,
             Rare,
             0.75f,
-            0.05f
+            0.05f,
+            0.2f
         },
         {
             GIDSawedOffShotgun,
@@ -268,8 +269,9 @@ inline StoreCatalogue gunStore {
             "tex/guns/Revolver.png",
             399,
             Common,
-            1.25f,
-            0.3f
+            1.5f,
+            0.3f,
+            0.1f
         },
         {
             GIDFlamethrower,
@@ -292,7 +294,7 @@ inline StoreCatalogue gunStore {
             Legendary,
             2.f,
             2.f,
-            0.f,
+            0.4f,
             0.1f
         },
         {
@@ -302,21 +304,21 @@ inline StoreCatalogue gunStore {
             "tex/guns/49.png",
             4499,
             Epic,
-            3.f,
-            2.5f,
-            0.f,
+            4.f,
+            1.5f,
+            0.2f,
             0.15f
         },
         {
             GIDSniperRifleGreen,
             "Camo Sniper\nRifle",
-            "Same as sniper rifle but camo.\n\n- 180 No Scope: Spin the rifle for more style points.",
+            "Better sniper rifle.\n\n- 180 No Scope: Spin the rifle for more style points.",
             "tex/guns/50.png",
             4999,
             Epic,
-            3.f,
-            2.5f,
-            0.f,
+            5.f,
+            1.5f,
+            0.1f,
             0.15f
         },
         {
@@ -328,7 +330,7 @@ inline StoreCatalogue gunStore {
             Legendary,
             4.f,
             4.f,
-            0.f,
+            0.5f,
             0.2f
         },
         {
@@ -339,7 +341,8 @@ inline StoreCatalogue gunStore {
             1799,
             Rare,
             0.3f,
-            0.08f
+            0.08f,
+            0.1f
         },
         {
             GIDLaserGun,

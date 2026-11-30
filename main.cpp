@@ -129,8 +129,10 @@ int main(){
                 cg::Vec2f size(cg::GetWindowWidth() / 5.f, cg::GetWindowHeight() / 10.f);
                 cg::Vec2f buttonPos = cg::Vec2f(cg::GetWindowSize() / 2.f) - size / 2.f;
                 const float spacing = cg::GetWindowHeight() * 0.05f;
-                if (cg::GUIButton("Start", buttonPos, size))
+                if (cg::GUIButton("Start", buttonPos, size)) {
                     UpdateSceneChange(SceneGame, false);
+                    blockGunFire = true;
+                }
 
                 buttonPos.y -= size.y + spacing;
                 if (cg::GUIButton("Character Store", buttonPos, size)) {
@@ -145,6 +147,10 @@ int main(){
                 }
 
                 DrawLeaderboard(playerHighscore, player.GetCurrentCharacter()->tex);
+            }
+
+            if (blockGunFire && cg::IsMouseButtonUp(MOUSE_BUTTON_LEFT)){
+                blockGunFire = false;
             }
 
             if (cg::GetKeyDown(KEY_T)){
