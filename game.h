@@ -96,8 +96,10 @@ inline void NewBackgroundColor(){
 
 void GenerateCoin();
 
-void UpdateCoins(const Player& player);
+void UpdateCoins(Player& player);
 void DrawCoins();
+
+void DrawStylePointTexts(cg::Font* font);
 
 inline void UpdateSceneChange(GameScene targetScene, bool change){
     static GameScene queue;

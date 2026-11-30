@@ -24,6 +24,7 @@ int main(){
         cg::Font smallFont("Fonts/Roboto.ttf", 16);
         cg::Font bigFont("Fonts/Roboto.ttf", 100);
         cg::Font scoreFont("Fonts/ArchivoBlack-Regular.ttf", 200);
+        cg::Font styleFont("Fonts/ArchivoBlack-Regular.ttf", 75);
         cg::PushFont(font);
 
         Player player(cg::GetWindowSize() / 2.f, 100);
@@ -109,6 +110,7 @@ int main(){
             }
 
             DrawCoins();
+            DrawStylePointTexts(&styleFont);
             player.Draw();
 
             if (scene == SceneStore){

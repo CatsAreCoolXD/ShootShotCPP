@@ -92,7 +92,6 @@ cg::Vec2f CalculateSpread(float gunSpread){
     cg::Vec2f spread = cg::Vec2f(rand() % 200, rand() % 200) / 1000;
     spread = spread.Normalized();
     cg::Vec2f effectiveSpread = cg::Vec2f(Lerp(1.f, spread.x, gunSpread), Lerp(1.f, spread.y, gunSpread));
-    cg::PrintVector(effectiveSpread);
     return effectiveSpread;
 }
 
@@ -182,7 +181,19 @@ void GenerateCoin()
     AddCoin(cg::Vec2f(Randint(margin.x, cg::GetWindowWidth() - margin.x), Randint(margin.y, cg::GetWindowHeight() - margin.y)));
 }
 
-void UpdateCoins(const Player &player)
+struct StyleTextEntry {
+    int points;
+    double timePassed;
+    cg::Vec2f pos;
+};
+
+std::vector<StyleTextEntry> stylePointEntrys;
+
+cg::Vec2f GetRandomPosition(){
+    return cg::Vec2f(200 + rand() % ((int)cg::GetWindowWidth() - 400), 150 + rand() % ((int)cg::GetWindowHeight() - 300));
+}
+
+void UpdateCoins(Player& player)
 {
     std::vector<int> collectedCoins;
     for (int i = 0; i < coins.size(); i++){
@@ -207,9 +218,12 @@ void UpdateCoins(const Player &player)
         coins.erase(coins.begin() + i);
         GenerateCoin();
 
+        const float stylePoints = std::abs(player.velocity.x / 300.f);
+        if (std::floor(stylePoints) > 0) stylePointEntrys.push_back(StyleTextEntry{stylePoints, 0.0, GetRandomPosition()});
+
         // The more coins collected, the less score coins give
-        constexpr float coinValue = 10.f, coinDegration = 100.f;
-        score += coinValue * exp(-coinsCollected / coinDegration);
+        const float coinValue = 10.f, coinDegration = 100.f;
+        score += coinValue * exp(-coinsCollected / coinDegration) + stylePoints;
         coinsCollected++;
 
         NewBackgroundColor();
@@ -241,6 +255,30 @@ void DrawCoins(){
         coinTex->SetOrigin(coin.pos);
         coinTex->SetSize(COIN_SIZE);
         cg::Draw(*coinTex);
+    }
+}
+
+const double STYLE_TEXT_DURATION = 1.0;
+
+void DrawStylePointTexts(cg::Font* font)
+{
+    std::vector<int> toRemoveTexts;
+    for (int i = 0; i < stylePointEntrys.size(); i++){
+        auto& text = stylePointEntrys[i];
+        if (text.timePassed > STYLE_TEXT_DURATION){
+            toRemoveTexts.push_back(i);
+        }
+        text.timePassed += cg::GetDeltaTime();
+
+        cg::PushFont(*font);
+        cg::PushPrimaryColor(cg::Color(255 - backgroundTint.r, 255 - backgroundTint.g, 255 - backgroundTint.b, 255 - (text.timePassed / STYLE_TEXT_DURATION) * 255));
+        cg::Text("STYLE!\n+" + std::to_string(text.points), text.pos, FLAG_CENTERED);
+        cg::PopStyle();
+        cg::PopFont();
+    }
+
+    for (int i = toRemoveTexts.size() - 1; i >= 0; i--){
+        stylePointEntrys.erase(stylePointEntrys.begin() + toRemoveTexts[i]);
     }
 }
 
