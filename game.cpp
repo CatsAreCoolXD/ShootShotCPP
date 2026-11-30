@@ -81,6 +81,18 @@ void Player::EquipGun(GunId id)
     gun = info;
 }
 
+float Lerp(float a, float b, float t){
+    return a + (b - a) * t;
+}
+
+cg::Vec2f CalculateSpread(float gunSpread){
+    cg::Vec2f spread = cg::Vec2f(rand() % 200, rand() % 200) / 1000;
+    spread = spread.Normalized();
+    cg::Vec2f effectiveSpread = cg::Vec2f(Lerp(1.f, spread.x, gunSpread), Lerp(1.f, spread.y, gunSpread));
+    cg::PrintVector(effectiveSpread);
+    return effectiveSpread;
+}
+
 void Player::Update(){
     constexpr float mass = 1.f;
     const cg::Vec2f force = cg::Vec2f(0.f, -1500.f);
@@ -90,14 +102,17 @@ void Player::Update(){
     velocity = velocity + accel * cg::GetDeltaTime();
 
     constexpr float maxBoost = 500.f;
-    if (scene == SceneGame && cg::GetMouseButtonDown(MOUSE_BUTTON_LEFT) && pos.y < cg::GetWindowHeight()){
+    if (scene == SceneGame && cg::IsMouseButtonDown(MOUSE_BUTTON_LEFT) && timeSinceGunFire > gun->gunReloadTime && pos.y < cg::GetWindowHeight()){
         cg::Vec2f delta = pos - cg::Vec2f(cg::GetMousePos());
-        float intensity = std::min(delta.Length(), maxBoost) * gun->gunPower;
+        float intensity = 200.f * gun->gunPower;//std::min(delta.Length(), maxBoost) * gun->gunPower;
+        timeSinceGunFire = 0.f;
 
-        velocity = delta.Normalized() * intensity * 2.5f;
+        velocity = delta.Normalized() * intensity * 2.5f * CalculateSpread(gun->gunSpread);
 
         cg::Play(explosionSfx);
     }
+
+    timeSinceGunFire += cg::GetDeltaTime();
 
     // Clamp speed
     // constexpr float maxSpeed = 500.f;

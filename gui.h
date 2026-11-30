@@ -29,7 +29,8 @@ struct CosmeticInfo {
     Rarity rarity;
 
     float gunPower = 1.f;
-    float gunReloadTime = 0.25f; // Seconds
+    double gunReloadTime = 0.25; // Seconds
+    float gunSpread = 0.f;
     float scale = 0.05f; // Scale for the guns
     float rotationOffset = 0.f;
 
@@ -104,7 +105,12 @@ inline const cg::Color rarityColors[6] = {
             desc, 
             path, 
             price, 
-            rarity
+            rarity,
+            power,
+            reloadTime,
+            spread,
+            scale,
+            rotationOffset
         },
 */
 inline StoreCatalogue characterStore {
@@ -220,7 +226,8 @@ inline StoreCatalogue gunStore {
             0,
             Common,
             1.f,
-            0.35f
+            0.35f,
+            0.1f
         },
         {
             GIDRustyBarrel,
@@ -229,8 +236,9 @@ inline StoreCatalogue gunStore {
             "tex/guns/shotgun.png",
             699,
             Common,
-            1.5f,
-            0.6f
+            1.75f,
+            0.6f,
+            0.5f
         },
         {
             GIDAK47,
@@ -249,8 +257,9 @@ inline StoreCatalogue gunStore {
             "tex/guns/SawedOffShotgun.png",
             1499,
             Rare,
-            2.f,
-            0.6f
+            2.25f,
+            0.5f,
+            0.8f
         },
         {
             GIDRevolver,
@@ -259,8 +268,8 @@ inline StoreCatalogue gunStore {
             "tex/guns/Revolver.png",
             399,
             Common,
-            1.2f,
-            0.05f
+            1.25f,
+            0.3f
         },
         {
             GIDFlamethrower,
@@ -271,6 +280,7 @@ inline StoreCatalogue gunStore {
             Mythical,
             0.2f,
             0.05f,
+            0.5f,
             0.1f
         },
         {
@@ -282,6 +292,7 @@ inline StoreCatalogue gunStore {
             Legendary,
             2.f,
             2.f,
+            0.f,
             0.1f
         },
         {
@@ -293,6 +304,7 @@ inline StoreCatalogue gunStore {
             Epic,
             3.f,
             2.5f,
+            0.f,
             0.15f
         },
         {
@@ -304,6 +316,7 @@ inline StoreCatalogue gunStore {
             Epic,
             3.f,
             2.5f,
+            0.f,
             0.15f
         },
         {
@@ -315,6 +328,7 @@ inline StoreCatalogue gunStore {
             Legendary,
             4.f,
             4.f,
+            0.f,
             0.2f
         },
         {
@@ -325,7 +339,7 @@ inline StoreCatalogue gunStore {
             1799,
             Rare,
             0.3f,
-            0.085f
+            0.08f
         },
         {
             GIDLaserGun,
@@ -337,6 +351,7 @@ inline StoreCatalogue gunStore {
             GUN_VAR_INFINITY,
             0.f,
             0.05f,
+            0.f,
             45.f
         },
         {
@@ -347,6 +362,7 @@ inline StoreCatalogue gunStore {
             66666,
             Heavenly,
             2.f,
+            0.f,
             0.f,
             0.05f,
             180.f
@@ -359,7 +375,8 @@ inline StoreCatalogue gunStore {
 };
 
 inline float maxGunPower = 0.f;
-inline float maxGunReloadTime = 0.f;
+inline double maxGunReloadTime = 0.f;
+inline float maxGunSpread = 0.f;
 
 inline std::vector<StoreCatalogue*> storeCatalogues = {&characterStore, &gunStore};
 

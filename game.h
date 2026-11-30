@@ -52,6 +52,7 @@ class Coin {
 inline int ogMoney = 0;
 inline int money = 0;
 inline double timeSinceDeath = 0;
+inline double timeSinceGunFire = 0.f;
 inline int moneyQueue = 0;
 
 inline int score = 0;

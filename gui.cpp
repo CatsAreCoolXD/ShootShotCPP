@@ -104,7 +104,8 @@ void LoadStoreCatalogues(Player& player, float size)
             // Set max gun power and reload time
             if (store->storeId == GunStoreId){
                 if (cosmetic.gunPower != GUN_VAR_INFINITY) maxGunPower = std::max(maxGunPower, cosmetic.gunPower);
-                if (cosmetic.gunReloadTime != GUN_VAR_INFINITY) maxGunReloadTime = std::max(maxGunReloadTime, cosmetic.gunReloadTime);
+                maxGunReloadTime = std::max(maxGunReloadTime, cosmetic.gunReloadTime);
+                maxGunSpread = std::max(maxGunSpread, cosmetic.gunSpread);
             }
 
             if (i > 0) continue;
@@ -164,8 +165,9 @@ void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont)
 
     const float spacing = cg::GetWindowWidth() * 0.02f;
     const float barMaxWidth = statsSize.x - spacing * 2.f;
-    const float pos1Y = statsPos.y + statsSize.y * 0.25f;
-    const float pos2Y = statsPos.y - statsSize.y * 0.25f;
+    const float pos1Y = statsPos.y - statsSize.y / 2.f + statsSize.y * 0.75f;
+    const float pos2Y = statsPos.y - statsSize.y / 2.f + statsSize.y * 0.5f;
+    const float pos3Y = statsPos.y - statsSize.y / 2.f + statsSize.y * 0.25f;
     const float sizeY = statsSize.y * 0.125f;
 
     const float startPosX = statsPos.x - statsSize.x / 2.f + spacing;
@@ -173,42 +175,54 @@ void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont)
     CosmeticInfo* gun = player.GetCurrentGun();
     const float currentGunPowerWidth = gun->gunPower == GUN_VAR_INFINITY ? barMaxWidth : gun->gunPower / maxGunPower * barMaxWidth;
     const float currentGunReloadTimeWidth = gun->gunReloadTime / maxGunReloadTime * barMaxWidth;
+    const float currentGunSpreadWidth = gun->gunSpread / maxGunSpread * barMaxWidth;
 
     float dPower = hoveringCosmetic ? hoveringCosmetic->gunPower - gun->gunPower : 0.f;
-    float dReloadTime = hoveringCosmetic ? hoveringCosmetic->gunReloadTime - gun->gunReloadTime : 0.f;
+    double dReloadTime = hoveringCosmetic ? hoveringCosmetic->gunReloadTime - gun->gunReloadTime : 0.f;
+    float dSpread = hoveringCosmetic ? hoveringCosmetic->gunSpread - gun->gunSpread : 0.f;
 
-    std::string gunPowerText = std::format("Power: {:.1f} {}", 
+    std::string gunPowerText = std::format("Power: {:.2f} {}", 
         gun->gunPower + dPower, 
         (dPower == 0.f) ? "" : std::format(
-        "({}{:.1f})", (hoveringCosmetic->gunPower > gun->gunPower) ? "+" : "-", std::abs(dPower)
+        "({}{:.2f})", (hoveringCosmetic->gunPower > gun->gunPower) ? "+" : "-", std::abs(dPower)
     ));
 
     if (gun->gunPower == GUN_VAR_INFINITY && dPower == 0.f) gunPowerText = "Power: Infinity";
     else if (hoveringCosmetic && hoveringCosmetic->gunPower == GUN_VAR_INFINITY && gun->gunPower != GUN_VAR_INFINITY) gunPowerText = "Power: Infinity (+Infinity)";
     else if (hoveringCosmetic && gun != hoveringCosmetic && gun->gunPower == GUN_VAR_INFINITY) 
-        gunPowerText = std::format("Power: {:.1f} (-Infinity)", hoveringCosmetic->gunPower);
+        gunPowerText = std::format("Power: {:.2f} (-Infinity)", hoveringCosmetic->gunPower);
 
-    std::string gunReloadTimeText = std::format("Reload Time: {:.1f} seconds {}", 
+    std::string gunReloadTimeText = std::format("Reload Time: {:.2f} seconds {}", 
         gun->gunReloadTime + dReloadTime, 
         (dReloadTime == 0.f) ? "" : std::format(
-        "({}{:.1f})", (hoveringCosmetic->gunReloadTime > gun->gunReloadTime) ? "+" : "-", std::abs(dReloadTime)
+        "({}{:.2f})", (hoveringCosmetic->gunReloadTime > gun->gunReloadTime) ? "+" : "-", std::abs(dReloadTime)
+    ));
+
+    std::string gunSpreadText = std::format("Spread: {:.2f} {}", 
+        gun->gunSpread + dSpread, 
+        (dSpread == 0.f) ? "" : std::format(
+        "({}{:.2f})", (hoveringCosmetic->gunSpread > gun->gunSpread) ? "+" : "-", std::abs(dSpread)
     ));
 
     cg::PushFont(*descriptionFont);
-    cg::Text(gunPowerText, cg::Vec2f(startPosX, pos1Y + sizeY), FLAG_USE_SECONDARY_COLOR);
-    cg::Text(gunReloadTimeText, cg::Vec2f(startPosX, pos2Y + sizeY), FLAG_USE_SECONDARY_COLOR);
+    cg::Text(gunPowerText, cg::Vec2f(startPosX, pos1Y + sizeY * 0.75f), FLAG_USE_SECONDARY_COLOR);
+    cg::Text(gunReloadTimeText, cg::Vec2f(startPosX, pos2Y + sizeY * 0.75f), FLAG_USE_SECONDARY_COLOR);
+    cg::Text(gunSpreadText, cg::Vec2f(startPosX, pos3Y + sizeY * 0.75f), FLAG_USE_SECONDARY_COLOR);
     cg::PopFont();
 
     cg::Rectangle(cg::Vec2f(startPosX, pos1Y - sizeY / 2.f), cg::Vec2f(currentGunPowerWidth, sizeY), FLAG_USE_SECONDARY_COLOR | FLAG_NO_BORDER);
     cg::Rectangle(cg::Vec2f(startPosX, pos2Y - sizeY / 2.f), cg::Vec2f(currentGunReloadTimeWidth, sizeY), FLAG_USE_SECONDARY_COLOR | FLAG_NO_BORDER);
+    cg::Rectangle(cg::Vec2f(startPosX, pos3Y - sizeY / 2.f), cg::Vec2f(currentGunSpreadWidth, sizeY), FLAG_USE_SECONDARY_COLOR | FLAG_NO_BORDER);
 
     cg::UnfilledRectangle(cg::Vec2f(startPosX, pos1Y - sizeY / 2.f), cg::Vec2f(barMaxWidth, sizeY), 1, FLAG_USE_SECONDARY_COLOR);
     cg::UnfilledRectangle(cg::Vec2f(startPosX, pos2Y - sizeY / 2.f), cg::Vec2f(barMaxWidth, sizeY), 1, FLAG_USE_SECONDARY_COLOR);
+    cg::UnfilledRectangle(cg::Vec2f(startPosX, pos3Y - sizeY / 2.f), cg::Vec2f(barMaxWidth, sizeY), 1, FLAG_USE_SECONDARY_COLOR);
 
     if (!hoveringCosmetic) return;
 
     const float hoveringGunPowerWidth = hoveringCosmetic->gunPower == GUN_VAR_INFINITY ? barMaxWidth : hoveringCosmetic->gunPower / maxGunPower * barMaxWidth;
     const float hoveringGunReloadTimeWidth = hoveringCosmetic->gunReloadTime / maxGunReloadTime * barMaxWidth;
+    const float hoveringGunSpreadWidth = hoveringCosmetic->gunSpread / maxGunSpread * barMaxWidth;
 
     if (hoveringGunPowerWidth != currentGunPowerWidth){
         if (hoveringGunPowerWidth > currentGunPowerWidth) cg::PushSecondaryColor(cg::Color(50,255,50));
@@ -221,6 +235,13 @@ void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont)
         if (hoveringGunReloadTimeWidth > currentGunReloadTimeWidth) cg::PushSecondaryColor(cg::Color(50,255,50));
         else cg::PushSecondaryColor(cg::Color(255,50,50));
         cg::Rectangle(cg::Vec2f(startPosX + currentGunReloadTimeWidth, pos2Y - sizeY / 2.f), cg::Vec2f(hoveringGunReloadTimeWidth - currentGunReloadTimeWidth, sizeY), FLAG_USE_SECONDARY_COLOR | FLAG_NO_BORDER);
+        cg::PopStyle();
+    }
+
+    if (hoveringGunSpreadWidth != currentGunSpreadWidth){
+        if (hoveringGunSpreadWidth > currentGunSpreadWidth) cg::PushSecondaryColor(cg::Color(50,255,50));
+        else cg::PushSecondaryColor(cg::Color(255,50,50));
+        cg::Rectangle(cg::Vec2f(startPosX + currentGunSpreadWidth, pos3Y - sizeY / 2.f), cg::Vec2f(hoveringGunSpreadWidth - currentGunSpreadWidth, sizeY), FLAG_USE_SECONDARY_COLOR | FLAG_NO_BORDER);
         cg::PopStyle();
     }
 }
