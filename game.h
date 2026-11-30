@@ -94,7 +94,7 @@ inline void NewBackgroundColor(){
     }
 }
 
-void GenerateCoin();
+void GenerateCoin(cg::Vec2f lastCoinPos = cg::Vec2f(FLT_MIN, FLT_MIN));
 
 void UpdateCoins(Player& player);
 void DrawCoins();

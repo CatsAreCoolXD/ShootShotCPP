@@ -3,14 +3,7 @@
 #include "audio.h"
 #include <format>
 
-Player::Player(cg::Vec2f pos, float size) : pos(pos), size(size) {
-    return;
-    // shotgunTex.LoadImage("tex/shotgun.png");
-    // shotgunTex.FlipVertically();
-    // cg::Vec2f ogSize = shotgunTex.GetSize();
-    // float scale = std::max(ogSize.x, ogSize.y) / (size * 0.75f);
-    // shotgunTex.Scale(1.f /  scale);
-}
+Player::Player(cg::Vec2f pos, float size) : pos(pos), size(size) {}
 
 void Player::Draw(){
     cg::Texture* sprite = character->tex;
@@ -32,7 +25,7 @@ void Player::Draw(){
     cg::Vec2f gunSize = gunTex->GetSize();
     cg::Vec2f origin = pos + cg::Vec2f(size,-size) * scale / 3.f;
 
-    // Scale gun based on if it's reloading
+    // Scale gun based on its reloading status
     gunSize.x *= std::min(timeSinceGunFire / gun->gunReloadTime, 1.0);
     
     cg::Vec2f mousePos = cg::GetMousePos();
@@ -48,6 +41,7 @@ void Player::Draw(){
         dir.x * cosA - dir.y * sinA,
         dir.x * sinA + dir.y * cosA
     );
+
     cg::Vec2f halfLength = dir * (gunSize.x / 2.f);
     cg::Vec2f right = dir.Right() * gunSize.y / 2.f;
 
@@ -175,10 +169,15 @@ void ScaleTex(cg::Texture *tex, cg::Vec2f targetSize)
     tex->Scale(scale);
 }
 
-void GenerateCoin()
+void GenerateCoin(cg::Vec2f lastCoinPos)
 {
     const static cg::Vec2f margin(cg::GetWindowWidth() * 0.02f, cg::GetWindowHeight() * 0.05f);
-    AddCoin(cg::Vec2f(Randint(margin.x, cg::GetWindowWidth() - margin.x), Randint(margin.y, cg::GetWindowHeight() - margin.y)));
+    cg::Vec2f newCoinPos;
+    while (true){
+        newCoinPos = cg::Vec2f(Randint(margin.x, cg::GetWindowWidth() - margin.x), Randint(margin.y, cg::GetWindowHeight() - margin.y));
+        if ((newCoinPos - lastCoinPos).Length() > 250) break;
+    }
+    AddCoin(newCoinPos);
 }
 
 struct StyleTextEntry {
@@ -215,8 +214,8 @@ void UpdateCoins(Player& player)
 
     for (int i : collectedCoins){
         std::cout << "Collected coin at index " << i << std::endl;
+        GenerateCoin(coins[i].pos);
         coins.erase(coins.begin() + i);
-        GenerateCoin();
 
         const float stylePoints = std::abs(player.velocity.x / 300.f);
         if (std::floor(stylePoints) > 0) stylePointEntrys.push_back(StyleTextEntry{stylePoints, 0.0, GetRandomPosition()});
