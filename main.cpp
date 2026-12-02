@@ -9,7 +9,7 @@ int main(){
         cg::WindowSettings settings;
         settings.resizable = false;
         settings.antiAliasing = true;
-        settings.windowMode = WINDOW_MODE_WINDOWED_BORDERLESS;
+        settings.windowMode = WINDOW_MODE_FULLSCREEN_BORDERLESS;
         cg::Initialize("Clip Manager", cg::Vec2i(1920, 1080), settings);
         cg::SetFPSLimit(1000);
         cg::SetConfig(CGGL_CONFIG_VSYNC, true);
@@ -118,6 +118,8 @@ int main(){
                 DrawStore(targetStoreCatalogue, player, &smallFont);
             }
 
+            std::cout << player.GetDegreesTurned() << std::endl;
+
             if (scene == SceneMainMenu){
                 cg::PushFont(bigFont);
                 cg::PushSecondaryColor(backgroundInverseColor);
@@ -143,7 +145,7 @@ int main(){
                 }
 
                 buttonPos.y -= size.y + spacing;
-                if (cg::GUIButton("Shotgun Store", buttonPos, size)) {
+                if (cg::GUIButton("Gun Store", buttonPos, size)) {
                     targetStoreCatalogue = &gunStore;
                     UpdateSceneChange(SceneStore, false);
                 }
@@ -156,7 +158,7 @@ int main(){
             }
 
             if (cg::GetKeyDown(KEY_T)){
-                money += 500;
+                money += 50000;
             }
 
             // Todo: Make a death screen with stuff like revive, unlock a new character etc

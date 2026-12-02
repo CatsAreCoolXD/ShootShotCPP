@@ -1,5 +1,6 @@
 #include "gui.h"
 #include "audio.h"
+#include "cosmetics.h"
 
 bool DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, Player& player, cg::Font *descriptionFont)
 {

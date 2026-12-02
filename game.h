@@ -35,12 +35,19 @@ class Player {
         CosmeticInfo*& GetCurrentCharacter() { return character; }
         CosmeticInfo*& GetCurrentGun() { return gun; }
 
+        float GetDegreesTurned() const { return degreesTurned; }
+        void ResetGunRotation() { gunRotationProgress = 0.f; }
+
         cg::Vec2f pos, velocity = cg::Vec2f(0,0), accel = cg::Vec2f(0,0);
         float size;
     private:
         CosmeticInfo* character = nullptr;
         CosmeticInfo* gun = nullptr;
         float scale;
+
+        float lastGunRotation = 0.f;
+        float gunRotationProgress = 0.f;
+        float degreesTurned = 0.f;
 };
 
 class Coin {
@@ -52,7 +59,7 @@ class Coin {
 inline int ogMoney = 0;
 inline int money = 0;
 inline double timeSinceDeath = 0;
-inline double timeSinceGunFire = 0.f;
+inline double timeSinceGunFire = 100000;
 inline int moneyQueue = 0;
 
 inline int score = 0;

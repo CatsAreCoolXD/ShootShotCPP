@@ -1,4 +1,5 @@
 #include "game.h"
+#include "cosmetics.h"
 
 #include "audio.h"
 #include <format>
@@ -26,7 +27,7 @@ void Player::Draw(){
     cg::Vec2f origin = pos + cg::Vec2f(size,-size) * scale / 3.f;
 
     // Scale gun based on its reloading status
-    gunSize.x *= std::min(timeSinceGunFire / gun->gunReloadTime, 1.0);
+    if (gun->gunReloadTime > 0.f) gunSize.x *= std::min(timeSinceGunFire / gun->gunReloadTime, 1.0);
     
     cg::Vec2f mousePos = cg::GetMousePos();
     cg::Vec2f delta = mousePos - origin;
@@ -41,6 +42,16 @@ void Player::Draw(){
         dir.x * cosA - dir.y * sinA,
         dir.x * sinA + dir.y * cosA
     );
+
+    float alpha = std::atan2(delta.y, delta.x);
+
+    float step = std::remainder(alpha - lastGunRotation, 2.f * PI);
+    if (step < 0 && gunRotationProgress > 0) gunRotationProgress = 0;
+    if (step > 0 && gunRotationProgress < 0) gunRotationProgress = 0;
+    gunRotationProgress += step;
+    lastGunRotation = alpha;
+
+    degreesTurned = std::abs(gunRotationProgress);
 
     cg::Vec2f halfLength = dir * (gunSize.x / 2.f);
     cg::Vec2f right = dir.Right() * gunSize.y / 2.f;
@@ -90,22 +101,41 @@ cg::Vec2f CalculateSpread(float gunSpread){
 }
 
 void Player::Update(){
-    constexpr float mass = 1.f;
-    const cg::Vec2f force = cg::Vec2f(0.f, -1500.f);
+    const float mass = 1.f;
+    float gravity = 1500.f;
+    if (gun->id == GIDLaserGun) gravity = 0;
+    if (character->id == CIDCryingFace) gravity *= 0.5f;
+    const cg::Vec2f force = cg::Vec2f(0.f, -gravity);
     accel = force / mass; // F = m * a
+
+    double deltaTime = cg::GetDeltaTime();
+    if (gun->id == CIDColdFace) deltaTime *= 0.75;
+    else if (gun->id == CIDAngryFace) deltaTime *= 1.25;
 
     pos = pos + velocity * cg::GetDeltaTime() + accel * 0.5f * cg::GetDeltaTime() * cg::GetDeltaTime();
     velocity = velocity + accel * cg::GetDeltaTime();
 
     constexpr float maxBoost = 500.f;
     if (!blockGunFire && scene == SceneGame && cg::IsMouseButtonDown(MOUSE_BUTTON_LEFT) && timeSinceGunFire > gun->gunReloadTime && pos.y < cg::GetWindowHeight()){
-        cg::Vec2f delta = pos - cg::Vec2f(cg::GetMousePos());
-        float intensity = 200.f * gun->gunPower;//std::min(delta.Length(), maxBoost) * gun->gunPower;
-        timeSinceGunFire = 0.f;
+        if (gun->id == GIDRevolver && rand() % 10 == 0){
+            blockGunFire = true;
+        } else {
+            cg::Vec2f delta = pos - cg::Vec2f(cg::GetMousePos());
+            if (gun->id == GIDGasterBlaster || gun->id == GIDLaserGun) {
+                if (gun->id == GIDLaserGun) delta = delta * -1.f;
+                pos = pos - delta.Normalized() * 20.f;
+                velocity = cg::Vec2f(0.f, 0.f);
+            } else {
+                float intensity = 200.f * gun->gunPower;//std::min(delta.Length(), maxBoost) * gun->gunPower;
+                timeSinceGunFire = 0.f;
 
-        velocity = delta.Normalized() * intensity * 2.5f * CalculateSpread(gun->gunSpread);
+                cg::Vec2f newVelocity = delta.Normalized() * intensity * 2.5f * CalculateSpread(gun->gunSpread);
+                velocity.x += newVelocity.x;
+                velocity.y = newVelocity.y;
 
-        cg::Play(explosionSfx);
+                cg::Play(explosionSfx);
+            }
+        }
     }
 
     timeSinceGunFire += cg::GetDeltaTime();
@@ -121,8 +151,8 @@ void Player::Update(){
     if (pos.x > cg::GetWindowWidth())
         pos.x -= cg::GetWindowWidth();
 
-    if (pos.y > cg::GetWindowHeight() && std::abs(velocity.y) > 500.f && velocity.y > 0)
-        pos.y = 0;
+    if (pos.y > cg::GetWindowHeight() && (gun->id == GIDGasterBlaster || gun->id == GIDLaserGun || std::abs(velocity.y) > 500.f))
+        pos.y = 10;
 
     if (pos.y < 0) {
         GameOver();
@@ -194,13 +224,43 @@ cg::Vec2f GetRandomPosition(){
 
 void UpdateCoins(Player& player)
 {
+    const int charId = player.GetCurrentCharacter()->id;
+    const int gunId = player.GetCurrentGun()->id;
+    if (charId == CIDPsychopath){
+        if (cg::GetMouseButtonDown(MOUSE_BUTTON_RIGHT)){
+            int nearestCoinIndex = 0;
+            float nearestCoinDst = FLT_MAX;
+            for (int i = 0; i < coins.size(); i++){
+                float dst = (player.pos - coins[i].pos).LengthSquared();
+                if (dst < nearestCoinDst) {
+                    nearestCoinDst = dst;
+                    nearestCoinIndex = i;
+                }
+            }
+            player.pos = coins[nearestCoinIndex].pos;
+        }
+    }
+
+    static bool did180 = false;
+    static bool did360 = false;
+    if (gunId == GIDSniperRifle && player.GetDegreesTurned() >= 2.f * PI) did360 = true;
+    if (gunId == GIDSniperRifleGreen && player.GetDegreesTurned() >= PI) did180 = true;
+
     std::vector<int> collectedCoins;
     for (int i = 0; i < coins.size(); i++){
-        const Coin& coin = coins[i];
+        Coin& coin = coins[i];
         float dst = abs((coin.pos - player.pos).Length());
 
         if (dst < player.size + COIN_SIZE.x){
             collectedCoins.push_back(i);
+        }
+
+        if (charId == CIDDinosaur || charId == CIDLaughing){
+            cg::Vec2f dir = (coin.pos - player.pos).Normalized();
+            coin.pos = coin.pos + dir * 150.f * cg::GetDeltaTime() * ((charId == CIDLaughing) ? -1.f : 1.f);
+
+            coin.pos.x = std::clamp(coin.pos.x, COIN_SIZE.x, (float)cg::GetWindowWidth() - COIN_SIZE.x);
+            coin.pos.y = std::clamp(coin.pos.y, COIN_SIZE.y, (float)cg::GetWindowHeight() - COIN_SIZE.y);
         }
     }
 
@@ -217,11 +277,31 @@ void UpdateCoins(Player& player)
         GenerateCoin(coins[i].pos);
         coins.erase(coins.begin() + i);
 
-        const float stylePoints = std::abs(player.velocity.x / 300.f);
+        float stylePoints = std::abs(player.velocity.x / 300.f);
+        if (did180) {
+            did180 = false;
+            stylePoints += 10.f;
+            player.ResetGunRotation();
+        }
+        if (did360){
+            did360 = false;
+            stylePoints += 10.f;
+            player.ResetGunRotation();
+        }
+
+        if (gunId == GIDGrenadeLauncher) stylePoints * 2.f;
         if (std::floor(stylePoints) > 0) stylePointEntrys.push_back(StyleTextEntry{stylePoints, 0.0, GetRandomPosition()});
 
         // The more coins collected, the less score coins give
-        const float coinValue = 10.f, coinDegration = 100.f;
+        const float coinDegration = 100.f;
+
+        float coinValue = 10.f;
+        if (charId == CIDFlabbergasted) coinValue += 2;
+        if (charId == CIDDinosaur) coinValue += 3;
+        if (gunId == GIDFlamethrower) coinValue += 5;
+
+        if (charId == CIDSkull) coinValue -= 2;
+        if (charId == CIDLaughing) coinValue -= 3;
         score += coinValue * exp(-coinsCollected / coinDegration) + stylePoints;
         coinsCollected++;
 
