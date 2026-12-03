@@ -382,3 +382,75 @@ inline std::vector<StoreCatalogue*> storeCatalogues = {&characterStore, &gunStor
 
 void LoadStoreCatalogues(Player& player, float size);
 void FreeStoreCatalogues();
+
+struct LootboxEntry {
+    CosmeticInfo* cosmetic = nullptr;
+    int weight = 0;
+};
+
+struct LootboxEntryData {
+    LootboxEntry* entry = nullptr;
+    cg::Vec2f pos;
+    float startX, targetX;
+};
+
+class Lootbox {
+    public:
+        Lootbox() = default;
+        Lootbox(const std::vector<LootboxEntry>& entrys) : entrys(entrys) {}
+
+        void Roll();
+        bool IsRolling() const { return rolling; }
+
+        bool Update();
+        const std::vector<LootboxEntryData>& GetRollDrawData() const { return rollData; }
+    private:
+        std::vector<LootboxEntry> entrys;
+        std::vector<LootboxEntryData> rollData;
+        bool rolling = false;
+        bool chosenWinner = false;
+
+        int rolledEntryIndex = -1;
+};
+
+inline CosmeticInfo* FindGun(GunId target){
+    for (auto& cosmetic : gunStore.cosmeticsInfo){
+        if (cosmetic.id == target) return &cosmetic;
+    }
+    return nullptr;
+}
+
+inline CosmeticInfo* FindCharacter(CharacterId target){
+    for (auto& cosmetic : characterStore.cosmeticsInfo){
+        if (cosmetic.id == target) return &cosmetic;
+    }
+    return nullptr;
+}
+
+
+inline Lootbox testLootbox({
+    {
+        FindGun(GIDAK47),
+        10
+    },
+    {
+        FindGun(GIDGasterBlaster),
+        1
+    },
+    {
+        FindGun(GIDLaserGun),
+        2
+    },
+    {
+        FindGun(GIDRevolver),
+        50
+    },
+    {
+        FindGun(GIDFlamethrower),
+        10
+    },
+    {
+        FindGun(GIDGrenadeLauncher),
+        15
+    }
+});

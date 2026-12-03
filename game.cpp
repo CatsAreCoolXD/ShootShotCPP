@@ -392,3 +392,25 @@ void DeleteHighscoreProfiles(){
     // Break line
     std::cout << std::endl;
 }
+
+void Lootbox::Roll(){
+    rolling = true;
+
+    int totalWeight = 0;
+    for (auto& entry : entrys)
+        totalWeight += entry.weight;
+
+    int roll = rand() % totalWeight;
+    int cumulative = 0;
+
+    for (int i = 0; i < entrys.size(); i++)
+    {
+        cumulative += entrys[i].weight;
+        if (roll < cumulative) {
+            rolledEntryIndex = i;
+            return;
+        }
+    }
+
+    rolledEntryIndex = entrys.size() - 1;
+}

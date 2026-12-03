@@ -350,3 +350,61 @@ void DrawDeathScreen(Highscore& playerHighscore){
         UpdateSceneChange(SceneMainMenu, false);
     }
 }
+
+// constexpr float Easing(float t){
+//     constexpr double PI_D = 3.141592653589;
+//     if (t < 1.0 / 6.0) return sin(5 * PI_D * t - 0.5 * PI_D) * 0.5 + 0.5;
+//     else return cos(PI_D * t) * 0.5 + 0.5;
+// }
+
+constexpr float Easing(float t){
+    t = std::clamp(t, 0.0f, 1.0f);
+    return 1.0f - std::pow(1.0f - t, 3.0f);
+}
+
+bool Lootbox::Update(){
+    static float landingJitter, winnerCenterOffset, targetX;
+    static double elapsed = 0.0, spinDuration;
+    if (rolling){
+        if (!chosenWinner){
+            rollData.clear();
+
+            int winIndex = itemsBeforeWin;
+            int totalItems = itemsBeforeWin + 1 + itemsAfterWin;
+
+            for (int i = 0; i < totalItems; i++)
+            {
+                LootboxEntry& item = (i == winIndex) ? entrys[rolledEntryIndex] : entrys[rand() % (entrys.size() - 1)];
+                LootboxEntryData& data = rollData.emplace_back(&item, cg::Vec2f(0,0));
+
+                data.pos = cg::Vec2f(i * (itemWidth + itemSpacing), cg::GetWindowHeight() / 2.f - itemHeight / 2.f);
+            }
+
+            landingJitter = rand() % int(itemWidth * 0.6f) - itemWidth * 0.3f;
+            winnerCenterOffset = winIndex * (itemWidth + itemSpacing) + itemWidth / 2.f;
+            targetX = cg::GetWindowWidth() / 2.f - winnerCenterOffset + landingJitter;
+
+            for (LootboxEntryData& data : rollData){
+                data.startX = data.pos.x;
+                data.targetX = data.startX + targetX;
+            }
+            std::cout << targetX << std::endl;
+            std::cout << winnerCenterOffset << std::endl;
+            std::cout << landingJitter << std::endl;
+
+            spinDuration = 5.0 + (rand() % 1000) / 1000;
+
+            chosenWinner = true;
+        }
+
+        elapsed += cg::GetDeltaTime();
+        float t = Easing(elapsed / spinDuration);
+        for (auto& data : rollData){
+            data.pos.x = std::lerp(data.startX, data.targetX, t);
+        }
+
+        return elapsed >= spinDuration;
+    }
+
+    return false;
+}

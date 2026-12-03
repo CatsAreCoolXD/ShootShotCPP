@@ -11,4 +11,10 @@ void DrawLeaderboard(Highscore playerHighscore, cg::Texture* playerTex);
 
 void DrawDeathScreen(Highscore& playerHighscore);
 
+const int itemsBeforeWin = 40;
+const int itemsAfterWin = 6;
+const float itemWidth = 150.f;
+const float itemHeight = 150.f;
+const float itemSpacing = 3.f;
+
 #endif
