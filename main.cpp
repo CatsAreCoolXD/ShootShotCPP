@@ -9,8 +9,8 @@ int main(){
         cg::WindowSettings settings;
         settings.resizable = false;
         settings.antiAliasing = true;
-        settings.windowMode = WINDOW_MODE_FULLSCREEN_BORDERLESS;
-        cg::Initialize("Clip Manager", cg::Vec2i(1920, 1080), settings);
+        settings.windowMode = WINDOW_MODE_WINDOWED_BORDERLESS;
+        cg::Initialize("ShootShot", cg::Vec2i(1920, 1080), settings);
         cg::SetFPSLimit(1000);
         cg::SetConfig(CGGL_CONFIG_VSYNC, true);
         cg::SetConfig(CGGL_CONFIG_QUIT_ON_KEY_ESCAPE, true);
@@ -117,8 +117,6 @@ int main(){
                 player.SetScale(2.f);
                 DrawStore(targetStoreCatalogue, player, &smallFont);
             }
-
-            std::cout << player.GetDegreesTurned() << std::endl;
 
             if (scene == SceneMainMenu){
                 cg::PushFont(bigFont);
