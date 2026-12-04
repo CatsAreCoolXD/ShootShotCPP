@@ -60,6 +60,9 @@ int main(){
 
         StoreCatalogue* targetStoreCatalogue = nullptr;
 
+        bool spinningLootbox = false;
+        FillLootboxes();
+
         while (cg::WindowIsOpen()){
             cg::NewFrame();
 
@@ -131,19 +134,19 @@ int main(){
                 cg::Vec2f size(cg::GetWindowWidth() / 5.f, cg::GetWindowHeight() / 10.f);
                 cg::Vec2f buttonPos = cg::Vec2f(cg::GetWindowSize() / 2.f) - size / 2.f;
                 const float spacing = cg::GetWindowHeight() * 0.05f;
-                if (cg::GUIButton("Start", buttonPos, size)) {
+                if (cg::GUIButton("Start", buttonPos, size) && !spinningLootbox) {
                     UpdateSceneChange(SceneGame, false);
                     blockGunFire = true;
                 }
 
                 buttonPos.y -= size.y + spacing;
-                if (cg::GUIButton("Character Store", buttonPos, size)) {
+                if (cg::GUIButton("Character Store", buttonPos, size) && !spinningLootbox) {
                     targetStoreCatalogue = &characterStore;
                     UpdateSceneChange(SceneStore, false);
                 }
 
                 buttonPos.y -= size.y + spacing;
-                if (cg::GUIButton("Gun Store", buttonPos, size)) {
+                if (cg::GUIButton("Gun Store", buttonPos, size) && !spinningLootbox) {
                     targetStoreCatalogue = &gunStore;
                     UpdateSceneChange(SceneStore, false);
                 }
@@ -166,27 +169,10 @@ int main(){
             }
 
             if (cg::GetKeyDown(KEY_R)){
-                testLootbox.Roll();
+                everythingLootbox.Roll();
             }
 
-            if (testLootbox.IsRolling()){
-                testLootbox.Update();
-                auto& data = testLootbox.GetRollDrawData();
-                cg::Rectangle(cg::GetWindowSize() / 2.f, cg::Vec2f(cg::GetWindowWidth(), itemHeight * 1.2f), FLAG_CENTERED);
-                for (auto& entry : data){
-                    cg::Vec2f itemSize = cg::Vec2f(itemWidth, itemHeight);
-                    cg::PushPrimaryColor(rarityColors[entry.entry->cosmetic->rarity]);
-                    cg::Rectangle(entry.pos, itemSize);
-                    cg::PopStyle();
-
-                    cg::Texture* tex = entry.entry->cosmetic->tex;
-                    cg::Vec2f ogSize = tex->GetSize();
-                    ScaleTex(tex, cg::Vec2f(itemWidth, itemHeight));
-                    cg::Draw(*tex, cg::Vec2f(entry.pos.x + itemWidth / 2.f - tex->GetSize().x / 2.f, entry.pos.y + itemHeight / 2.f - tex->GetSize().y / 2.f), tex->GetSize());
-                    tex->SetSize(ogSize);
-                }
-                cg::Line(cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() / 2.f + itemHeight / 1.5f), cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() / 2.f + itemHeight / 4.f), 5, FLAG_USE_SECONDARY_COLOR);
-            }
+            spinningLootbox = DrawLootbox(everythingLootbox);
 
             std::string fpsText = (std::string)"FPS: " + std::to_string(int(cg::GetAverageFPS()));
             cg::Text(fpsText, cg::Vec2f(10, cg::GetWindowHeight() - cg::MeasureText(fpsText).y - 10));

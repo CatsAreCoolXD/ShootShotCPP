@@ -11,7 +11,9 @@ void DrawLeaderboard(Highscore playerHighscore, cg::Texture* playerTex);
 
 void DrawDeathScreen(Highscore& playerHighscore);
 
-const int itemsBeforeWin = 40;
+bool DrawLootbox(Lootbox& lootbox);
+
+const int itemsBeforeWin = 60;
 const int itemsAfterWin = 6;
 const float itemWidth = 150.f;
 const float itemHeight = 150.f;

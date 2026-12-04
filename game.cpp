@@ -413,4 +413,29 @@ void Lootbox::Roll(){
     }
 
     rolledEntryIndex = entrys.size() - 1;
+    entrys[rolledEntryIndex].cosmetic->owned = true;
+}
+
+void FillLootboxes()
+{
+    const int rarityWeights[7] = {
+        200,
+        100,
+        20,
+        10,
+        4,
+        1
+    };
+
+    for (auto& cosmetic : characterStore.cosmeticsInfo){
+        everythingLootbox.AddEntry({
+            &cosmetic, rarityWeights[cosmetic.rarity]
+        });
+    }
+
+    for (auto& cosmetic : gunStore.cosmeticsInfo){
+        everythingLootbox.AddEntry({
+            &cosmetic, rarityWeights[cosmetic.rarity]
+        });
+    }
 }

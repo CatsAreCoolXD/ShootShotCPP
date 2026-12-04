@@ -401,8 +401,12 @@ class Lootbox {
 
         void Roll();
         bool IsRolling() const { return rolling; }
+        CosmeticInfo* GetRolledCosmetic() { return entrys[rolledEntryIndex].cosmetic; }
+        bool HasRolledCosmetic() { return chosenWinner; }
+        void GiveRolledCosmetic() { entrys[rolledEntryIndex].cosmetic->owned = true; }
 
         bool Update();
+        void AddEntry(LootboxEntry entry) { entrys.push_back(entry); }
         const std::vector<LootboxEntryData>& GetRollDrawData() const { return rollData; }
     private:
         std::vector<LootboxEntry> entrys;
@@ -427,30 +431,6 @@ inline CosmeticInfo* FindCharacter(CharacterId target){
     return nullptr;
 }
 
+inline Lootbox everythingLootbox;
 
-inline Lootbox testLootbox({
-    {
-        FindGun(GIDAK47),
-        10
-    },
-    {
-        FindGun(GIDGasterBlaster),
-        1
-    },
-    {
-        FindGun(GIDLaserGun),
-        2
-    },
-    {
-        FindGun(GIDRevolver),
-        50
-    },
-    {
-        FindGun(GIDFlamethrower),
-        10
-    },
-    {
-        FindGun(GIDGrenadeLauncher),
-        15
-    }
-});
+void FillLootboxes();

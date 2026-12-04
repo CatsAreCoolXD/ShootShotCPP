@@ -2,6 +2,8 @@
 #include "audio.h"
 #include "cosmetics.h"
 
+bool sacrificing = false;
+
 bool DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, Player& player, cg::Font *descriptionFont)
 {
     const float spacing = cg::GetWindowWidth() * 0.025f;
@@ -55,9 +57,14 @@ bool DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, Player& play
 
     cg::Vec2f buyButtonPos = descriptionTextPos - cg::Vec2f(0, descriptionSize.y / 2.f + padding + buttonSize.y / 2.f);
     std::string buttonText = cosmetic.owned ? (target->id == cosmetic.id ? "Equipped" : "Equip") : ("Buy for $" + std::to_string(cosmetic.price));
+    if (cosmetic.owned && sacrificing) buttonText = "Sacrifice";
     cg::PushPrimaryColor(rarityColors[cosmetic.rarity]);
     if (cg::GUIButton(buttonText, buyButtonPos, buttonSize, FLAG_CENTERED)){
-        if (!cosmetic.owned && money >= cosmetic.price){
+        if (cosmetic.owned && sacrificing){
+            cosmetic.owned = false;
+            everythingLootbox.Roll();
+            sacrificing = false;
+        } else if (!cosmetic.owned && money >= cosmetic.price){
             std::cout << "Bought " << cosmetic.name << ".\n";
             money -= cosmetic.price;
             cosmetic.owned = true;
@@ -151,10 +158,15 @@ void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont)
             hoveringCosmetic = &store->cosmeticsInfo[i];
     }
 
-    const cg::Vec2f backButtonCenter = cg::Vec2f(cg::GetWindowWidth() * 0.05f, cg::GetWindowHeight() - cg::GetWindowWidth() * 0.05f);
     const cg::Vec2f backButtonSize = cg::Vec2f(cg::GetWindowWidth() * 0.05f, cg::GetWindowWidth() * 0.05f);
-    if (cg::GUIButton("X", backButtonCenter, backButtonSize, FLAG_CENTERED))
+    const cg::Vec2f backButtonPos = cg::Vec2f(cg::GetWindowWidth() * 0.05f, cg::GetWindowHeight() - cg::GetWindowWidth() * 0.05f) - backButtonSize / 2.f;
+    if (cg::GUIButton("X", backButtonPos, backButtonSize))
         UpdateSceneChange(SceneMainMenu, false);
+
+    const cg::Vec2f sacButtonSize = cg::Vec2f(backButtonSize.x * 3.f, backButtonSize.y);
+    const cg::Vec2f sacButtonPos = cg::Vec2f(backButtonPos.x, backButtonPos.y - sacButtonSize.y * 1.1f);
+    if (cg::GUIButton("Sacrifice", sacButtonPos, sacButtonSize))
+        sacrificing = !sacrificing;
 
     if (store->storeId != GunStoreId) return;
 
@@ -351,6 +363,54 @@ void DrawDeathScreen(Highscore& playerHighscore){
     }
 }
 
+std::string ReplaceNewlines(std::string src){
+    for (char& c : src){
+        if (c == '\n') c = ' ';
+    }
+    return src;
+}
+
+bool DrawLootbox(Lootbox &lootbox)
+{
+    static double spinningLootbox = false;
+
+    if (!spinningLootbox && lootbox.IsRolling()) spinningLootbox = true;
+    else if (!spinningLootbox && !lootbox.IsRolling()) return false;
+
+    // Blur background
+    cg::PushPrimaryColor(cg::Color(0,0,0,150));
+    cg::Rectangle(cg::Vec2f(0,0), cg::Vec2f(cg::GetWindowSize()));
+    cg::PopStyle();
+
+    lootbox.Update();
+
+    auto& data = lootbox.GetRollDrawData();
+    cg::Rectangle(cg::GetWindowSize() / 2.f, cg::Vec2f(cg::GetWindowWidth(), itemHeight * 1.2f), FLAG_CENTERED);
+    for (auto& entry : data){
+        cg::Vec2f itemSize = cg::Vec2f(itemWidth, itemHeight);
+        cg::PushPrimaryColor(rarityColors[entry.entry->cosmetic->rarity]);
+        cg::Rectangle(entry.pos, itemSize);
+        cg::PopStyle();
+
+        cg::Texture* tex = entry.entry->cosmetic->tex;
+        cg::Vec2f ogSize = tex->GetSize();
+        ScaleTex(tex, cg::Vec2f(itemWidth, itemHeight));
+        cg::Draw(*tex, cg::Vec2f(entry.pos.x + itemWidth / 2.f - tex->GetSize().x / 2.f, entry.pos.y + itemHeight / 2.f - tex->GetSize().y / 2.f), tex->GetSize());
+        tex->SetSize(ogSize);
+    }
+    cg::Line(cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() / 2.f + itemHeight / 1.5f), cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() / 2.f + itemHeight / 4.f), 5, FLAG_USE_SECONDARY_COLOR);
+
+    if (!lootbox.IsRolling()){
+        std::string name = ReplaceNewlines(lootbox.GetRolledCosmetic()->name);
+        cg::Text(std::format("You got {}!", name), cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() * 0.375f), FLAG_CENTERED);
+        if (cg::GUIButton("Exit", cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() * 0.3f), cg::Vec2f(cg::GetWindowSize() * 0.1f), FLAG_CENTERED)){
+            spinningLootbox = false;
+            lootbox.GiveRolledCosmetic();
+        }
+    }
+    return spinningLootbox;
+}
+
 // constexpr float Easing(float t){
 //     constexpr double PI_D = 3.141592653589;
 //     if (t < 1.0 / 6.0) return sin(5 * PI_D * t - 0.5 * PI_D) * 0.5 + 0.5;
@@ -392,7 +452,7 @@ bool Lootbox::Update(){
             std::cout << winnerCenterOffset << std::endl;
             std::cout << landingJitter << std::endl;
 
-            spinDuration = 5.0 + (rand() % 1000) / 1000;
+            spinDuration = 10.0 + (rand() % 1000) / 500;
 
             chosenWinner = true;
         }
@@ -403,7 +463,15 @@ bool Lootbox::Update(){
             data.pos.x = std::lerp(data.startX, data.targetX, t);
         }
 
-        return elapsed >= spinDuration;
+        bool doneSpinning = elapsed >= spinDuration;
+
+        if (doneSpinning){
+            chosenWinner = false;
+            rolling = false;
+            elapsed = 0;
+        }
+
+        return doneSpinning;
     }
 
     return false;
