@@ -3,6 +3,7 @@
 
 #include "audio.h"
 #include <format>
+#include <random>
 
 Player::Player(cg::Vec2f pos, float size) : pos(pos), size(size) {}
 
@@ -393,27 +394,50 @@ void DeleteHighscoreProfiles(){
     std::cout << std::endl;
 }
 
-void Lootbox::Roll(){
+float GetRarityMultiplier(Rarity r, float luck)
+{
+    return 1.0f + luck * int(r);
+}
+
+int Lootbox::Roll(int raritySacrificed){
     rolling = true;
+    
+    std::vector<double> effective;
+    effective.reserve(entrys.size());
+    double total = 0.0;
 
-    int totalWeight = 0;
-    for (auto& entry : entrys)
-        totalWeight += entry.weight;
-
-    int roll = rand() % totalWeight;
-    int cumulative = 0;
-
-    for (int i = 0; i < entrys.size(); i++)
-    {
-        cumulative += entrys[i].weight;
-        if (roll < cumulative) {
-            rolledEntryIndex = i;
-            return;
+    for (const LootboxEntry& e : entrys) {
+        double w = 0.0;
+        if (e.cosmetic && e.weight > 0) {
+            w = e.weight * std::pow(1.0 + raritySacrificed, e.cosmetic->rarity);
         }
+        effective.push_back(w);
+        total += w;
     }
 
-    rolledEntryIndex = entrys.size() - 1;
-    entrys[rolledEntryIndex].cosmetic->owned = true;
+    if (total <= 0.0)
+        return 0;
+
+    static std::mt19937 rng{ std::random_device{}() };
+    std::uniform_real_distribution<double> dist(0.0, total);
+    double roll = dist(rng);
+
+    for (int i = 0; i < entrys.size(); ++i) {
+        if (roll < effective[i]) {
+            rolledEntryIndex = i;
+            return entrys[i].cosmetic->rarity;
+        }
+        roll -= effective[i];
+    }
+
+    // Floating point edge case: fall back to the last valid entry
+    for (int i = entrys.size(); i-- > 0;) {
+        if (effective[i] > 0.0) {
+            rolledEntryIndex = i;
+            return entrys[i].cosmetic->rarity;
+        }
+    }
+    return 0;
 }
 
 void FillLootboxes()
@@ -421,7 +445,7 @@ void FillLootboxes()
     const int rarityWeights[7] = {
         200,
         100,
-        20,
+        25,
         10,
         4,
         1

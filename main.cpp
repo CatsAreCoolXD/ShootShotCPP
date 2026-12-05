@@ -63,6 +63,18 @@ int main(){
         bool spinningLootbox = false;
         FillLootboxes();
 
+        // std::vector<int> rolledRarities(6, 0);
+
+        // int sacrificedRarity = Common;
+        // const int rolls = 100000;
+        // for (int i = 0; i < rolls; i++){
+        //     int rarityRolled = everythingLootbox.Roll(sacrificedRarity);
+        //     rolledRarities[rarityRolled]++;
+        // }
+
+        // std::cout << std::format("Rolled {} times while sacrificing {}.\nCommon: {}x\nRare: {}x\nEpic: {}x\nLegendary: {}x\nMythical: {}x\nHeavenly: {}x",
+        //     rolls, rarityNames[sacrificedRarity], rolledRarities[0], rolledRarities[1], rolledRarities[2], rolledRarities[3], rolledRarities[4], rolledRarities[5]) << std::endl;
+
         while (cg::WindowIsOpen()){
             cg::NewFrame();
 
@@ -169,7 +181,7 @@ int main(){
             }
 
             if (cg::GetKeyDown(KEY_R)){
-                everythingLootbox.Roll();
+                everythingLootbox.Roll(1);
             }
 
             spinningLootbox = DrawLootbox(everythingLootbox);

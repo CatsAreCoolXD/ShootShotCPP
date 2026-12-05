@@ -54,16 +54,23 @@ bool DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, Player& play
     cg::PopStyle();
 
     CosmeticInfo*& target = (cosmetic.storeId == CharacterStoreId) ? player.GetCurrentCharacter() : player.GetCurrentGun();
+    bool isDefaultCosmetic = cosmetic.price == 0;
 
     cg::Vec2f buyButtonPos = descriptionTextPos - cg::Vec2f(0, descriptionSize.y / 2.f + padding + buttonSize.y / 2.f);
     std::string buttonText = cosmetic.owned ? (target->id == cosmetic.id ? "Equipped" : "Equip") : ("Buy for $" + std::to_string(cosmetic.price));
-    if (cosmetic.owned && sacrificing) buttonText = "Sacrifice";
+    if (cosmetic.owned && sacrificing && !isDefaultCosmetic) buttonText = "Sacrifice";
     cg::PushPrimaryColor(rarityColors[cosmetic.rarity]);
     if (cg::GUIButton(buttonText, buyButtonPos, buttonSize, FLAG_CENTERED)){
-        if (cosmetic.owned && sacrificing){
+        if (cosmetic.owned && sacrificing && !isDefaultCosmetic){ // Make sure that this isnt a default cosmetic, since you can't sacrifice that
             cosmetic.owned = false;
-            everythingLootbox.Roll();
+            everythingLootbox.Roll(cosmetic.rarity);
             sacrificing = false;
+
+            // Reset cosmetic to default
+            if (cosmetic.storeId == GunStoreId)
+                target = &gunStore.cosmeticsInfo[0];
+            else if (cosmetic.storeId == CharacterStoreId)
+                target = &characterStore.cosmeticsInfo[0];
         } else if (!cosmetic.owned && money >= cosmetic.price){
             std::cout << "Bought " << cosmetic.name << ".\n";
             money -= cosmetic.price;

@@ -3,6 +3,15 @@
 class Player;
 class Highscore;
 
+inline const std::string rarityNames[6] = {
+    "Common",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythical",
+    "Heavenly",
+};
+
 enum Rarity {
     Common,
     Rare,
@@ -399,7 +408,7 @@ class Lootbox {
         Lootbox() = default;
         Lootbox(const std::vector<LootboxEntry>& entrys) : entrys(entrys) {}
 
-        void Roll();
+        int Roll(int raritySacrificed);
         bool IsRolling() const { return rolling; }
         CosmeticInfo* GetRolledCosmetic() { return entrys[rolledEntryIndex].cosmetic; }
         bool HasRolledCosmetic() { return chosenWinner; }
