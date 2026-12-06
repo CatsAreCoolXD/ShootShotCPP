@@ -164,6 +164,19 @@ int main(){
                 }
 
                 DrawLeaderboard(playerHighscore, player.GetCurrentCharacter()->tex);
+
+                cg::Vec2f buyLootboxButtonPos = cg::Vec2f(cg::GetWindowWidth() / 4.f, cg::GetWindowHeight() / 3.f);
+                cg::Vec2f buyLootboxTextPos = buyLootboxButtonPos + cg::Vec2f(0, cg::GetWindowHeight() * 0.1f);
+                int price = 1000;
+                cg::PushPrimaryColor(backgroundInverseColor);
+                cg::Text(std::format("Lootbox (${})", price), buyLootboxTextPos, FLAG_CENTERED);
+                cg::PopStyle();
+                if (cg::GUIButton("Buy Lootbox", buyLootboxButtonPos, cg::Vec2f(cg::GetWindowWidth() / 6.f, cg::GetWindowHeight() / 10.f), FLAG_CENTERED)){
+                    if (money >= price) {
+                        money -= price;
+                        everythingLootbox.Roll();
+                    }
+                }
             }
 
             if (blockGunFire && cg::IsMouseButtonUp(MOUSE_BUTTON_LEFT)){
@@ -178,10 +191,6 @@ int main(){
             if (scene == SceneDeathScreen){
                 DrawDeathScreen(playerHighscore);
                 DrawLeaderboard(playerHighscore, player.GetCurrentCharacter()->tex);
-            }
-
-            if (cg::GetKeyDown(KEY_R)){
-                everythingLootbox.Roll(1);
             }
 
             spinningLootbox = DrawLootbox(everythingLootbox) || DrawLootbox(gunLootbox) || DrawLootbox(characterLootbox);

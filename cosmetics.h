@@ -408,11 +408,10 @@ class Lootbox {
         Lootbox() = default;
         Lootbox(const std::vector<LootboxEntry>& entrys) : entrys(entrys) {}
 
-        int Roll(int raritySacrificed);
+        int Roll(int raritySacrificed = 0);
         bool IsRolling() const { return rolling; }
         CosmeticInfo* GetRolledCosmetic() { return entrys[rolledEntryIndex].cosmetic; }
         bool HasRolledCosmetic() { return chosenWinner; }
-        void GiveRolledCosmetic() { entrys[rolledEntryIndex].cosmetic->owned = true; }
 
         bool Update();
         void AddEntry(LootboxEntry entry) { entrys.push_back(entry); }

@@ -411,7 +411,9 @@ bool DrawLootbox(Lootbox &lootbox)
         cg::Text(std::format("You got {}!", name), cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() * 0.375f), FLAG_CENTERED);
         if (cg::GUIButton("Exit", cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() * 0.3f), cg::Vec2f(cg::GetWindowSize() * 0.1f), FLAG_CENTERED)){
             lootbox.spinningLootbox = false;
-            lootbox.GiveRolledCosmetic();
+            CosmeticInfo* cosmetic = lootbox.GetRolledCosmetic();
+            if (cosmetic->owned) money += cosmetic->price;
+            else cosmetic->owned = true;
         }
     }
     return lootbox.spinningLootbox;
@@ -454,9 +456,6 @@ bool Lootbox::Update(){
                 data.startX = data.pos.x;
                 data.targetX = data.startX + targetX;
             }
-            std::cout << targetX << std::endl;
-            std::cout << winnerCenterOffset << std::endl;
-            std::cout << landingJitter << std::endl;
 
             spinDuration = 10.0 + (rand() % 1000) / 500;
 
