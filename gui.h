@@ -1,5 +1,4 @@
-#ifndef GUI_H
-#define GUI_H
+#pragma once
 
 #include "CGGL/cggl.h"
 
@@ -18,5 +17,3 @@ const int itemsAfterWin = 6;
 const float itemWidth = 150.f;
 const float itemHeight = 150.f;
 const float itemSpacing = 3.f;
-
-#endif

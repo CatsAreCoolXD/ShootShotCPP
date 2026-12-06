@@ -202,15 +202,39 @@ void ScaleTex(cg::Texture *tex, cg::Vec2f targetSize)
     tex->Scale(scale);
 }
 
+cg::Vec2f RandomPos(){
+    const static cg::Vec2f margin(cg::GetWindowWidth() * 0.02f, cg::GetWindowHeight() * 0.05f);
+    return cg::Vec2f(Randint(margin.x, cg::GetWindowWidth() - margin.x), Randint(margin.y, cg::GetWindowHeight() - margin.y));
+}
+
 void GenerateCoin(cg::Vec2f lastCoinPos)
 {
-    const static cg::Vec2f margin(cg::GetWindowWidth() * 0.02f, cg::GetWindowHeight() * 0.05f);
-    cg::Vec2f newCoinPos;
-    while (true){
-        newCoinPos = cg::Vec2f(Randint(margin.x, cg::GetWindowWidth() - margin.x), Randint(margin.y, cg::GetWindowHeight() - margin.y));
-        if ((newCoinPos - lastCoinPos).Length() > 250) break;
+    if (nextCoinPositions.empty()){
+        nextCoinPositions.push_back(RandomPos());
+        nextCoinPositions.push_back(RandomPos());
     }
-    AddCoin(newCoinPos);
+
+    std::vector<cg::Vec2f> allCoinPositions;
+    allCoinPositions.push_back(lastCoinPos);
+    for (Coin& c : coins) allCoinPositions.push_back(c.pos);
+    for (cg::Vec2f& p : nextCoinPositions) allCoinPositions.push_back(p);
+
+    cg::Vec2f newCoinPos;
+
+    // Try to find a new coin position far away
+    while (true){
+        newCoinPos = RandomPos();
+
+        // Make sure position is allowed
+        for (cg::Vec2f& p : allCoinPositions) {
+            if ((newCoinPos - p).Length() < 250) continue;
+        }
+        break;
+    }
+
+    nextCoinPositions.push_back(newCoinPos);
+    coins.emplace_back(nextCoinPositions.front());
+    nextCoinPositions.erase(nextCoinPositions.begin());
 }
 
 struct StyleTextEntry {
@@ -312,7 +336,7 @@ void UpdateCoins(Player& player)
     }
 }
 
-void DrawCoins(){
+void DrawCoins(bool drawUpcomingCoins){
     if (!loadedCoinTextures){
         coin2.LoadImage("tex/coins/coin2.png");
         coin1.LoadImage("tex/coins/coin1.png");
@@ -333,8 +357,17 @@ void DrawCoins(){
     // A full coin rotation takes a second with this setup
     int phase = int(elapsed * 6) % 6;
     cg::Texture* coinTex = coinTextures[phase];
+    coinTex->SetTint(cg::Color(255,255,255,255));
     for (Coin& coin : coins){
         coinTex->SetOrigin(coin.pos);
+        coinTex->SetSize(COIN_SIZE);
+        cg::Draw(*coinTex);
+    }
+
+    if (!drawUpcomingCoins) return;
+    coinTex->SetTint(cg::Color(255,255,255,100));
+    for (cg::Vec2f& pos : nextCoinPositions){
+        coinTex->SetOrigin(pos);
         coinTex->SetSize(COIN_SIZE);
         cg::Draw(*coinTex);
     }

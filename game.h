@@ -1,5 +1,4 @@
-#ifndef GAME_H
-#define GAME_H
+#pragma once
 
 #include "CGGL/cggl.h"
 #include <vector>
@@ -65,10 +64,7 @@ inline int moneyQueue = 0;
 inline int score = 0;
 inline int coinsCollected = 0;
 inline std::vector<Coin> coins;
-
-inline void AddCoin(cg::Vec2f pos) {
-    coins.emplace_back(pos);
-}
+inline std::vector<cg::Vec2f> nextCoinPositions;
 
 inline bool blockGunFire = false;
 
@@ -104,7 +100,7 @@ inline void NewBackgroundColor(){
 void GenerateCoin(cg::Vec2f lastCoinPos = cg::Vec2f(FLT_MIN, FLT_MIN));
 
 void UpdateCoins(Player& player);
-void DrawCoins();
+void DrawCoins(bool drawUpcomingCoins);
 
 void DrawStylePointTexts(cg::Font* font);
 
@@ -139,5 +135,3 @@ inline std::vector<Highscore> highscores = {
 
 void LoadHighscoreProfiles();
 void DeleteHighscoreProfiles();
-
-#endif

@@ -124,7 +124,7 @@ int main(){
                 if (scene != SceneStore) player.SetScale(1.f);
             }
 
-            DrawCoins();
+            DrawCoins(player.GetCurrentCharacter()->id == CIDVerity);
             DrawStylePointTexts(&styleFont);
             player.Draw();
 
