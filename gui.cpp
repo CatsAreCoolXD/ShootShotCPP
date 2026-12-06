@@ -63,7 +63,8 @@ bool DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, Player& play
     if (cg::GUIButton(buttonText, buyButtonPos, buttonSize, FLAG_CENTERED)){
         if (cosmetic.owned && sacrificing && !isDefaultCosmetic){ // Make sure that this isnt a default cosmetic, since you can't sacrifice that
             cosmetic.owned = false;
-            everythingLootbox.Roll(cosmetic.rarity);
+            if (cosmetic.storeId == CharacterStoreId) characterLootbox.Roll(cosmetic.rarity);
+            else gunLootbox.Roll(cosmetic.rarity);
             sacrificing = false;
 
             // Reset cosmetic to default
@@ -379,10 +380,8 @@ std::string ReplaceNewlines(std::string src){
 
 bool DrawLootbox(Lootbox &lootbox)
 {
-    static double spinningLootbox = false;
-
-    if (!spinningLootbox && lootbox.IsRolling()) spinningLootbox = true;
-    else if (!spinningLootbox && !lootbox.IsRolling()) return false;
+    if (!lootbox.spinningLootbox && lootbox.IsRolling()) lootbox.spinningLootbox = true;
+    else if (!lootbox.spinningLootbox && !lootbox.IsRolling()) return false;
 
     // Blur background
     cg::PushPrimaryColor(cg::Color(0,0,0,150));
@@ -411,11 +410,11 @@ bool DrawLootbox(Lootbox &lootbox)
         std::string name = ReplaceNewlines(lootbox.GetRolledCosmetic()->name);
         cg::Text(std::format("You got {}!", name), cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() * 0.375f), FLAG_CENTERED);
         if (cg::GUIButton("Exit", cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() * 0.3f), cg::Vec2f(cg::GetWindowSize() * 0.1f), FLAG_CENTERED)){
-            spinningLootbox = false;
+            lootbox.spinningLootbox = false;
             lootbox.GiveRolledCosmetic();
         }
     }
-    return spinningLootbox;
+    return lootbox.spinningLootbox;
 }
 
 // constexpr float Easing(float t){

@@ -110,11 +110,13 @@ void Player::Update(){
     accel = force / mass; // F = m * a
 
     double deltaTime = cg::GetDeltaTime();
-    if (gun->id == CIDColdFace) deltaTime *= 0.75;
-    else if (gun->id == CIDAngryFace) deltaTime *= 1.25;
+    double timewarp = 1.0;
+    if (character->id == CIDColdFace) timewarp = 0.75;
+    else if (character->id == CIDAngryFace) timewarp = 1.25;
+    deltaTime *= timewarp;
 
-    pos = pos + velocity * cg::GetDeltaTime() + accel * 0.5f * cg::GetDeltaTime() * cg::GetDeltaTime();
-    velocity = velocity + accel * cg::GetDeltaTime();
+    pos = pos + velocity * deltaTime + accel * 0.5f * deltaTime * deltaTime;
+    velocity = velocity + accel * deltaTime;
 
     constexpr float maxBoost = 500.f;
     if (!blockGunFire && scene == SceneGame && cg::IsMouseButtonDown(MOUSE_BUTTON_LEFT) && timeSinceGunFire > gun->gunReloadTime && pos.y < cg::GetWindowHeight()){
@@ -139,7 +141,7 @@ void Player::Update(){
         }
     }
 
-    timeSinceGunFire += cg::GetDeltaTime();
+    timeSinceGunFire += deltaTime;
 
     // Clamp speed
     // constexpr float maxSpeed = 500.f;
@@ -430,7 +432,7 @@ int Lootbox::Roll(int raritySacrificed){
         roll -= effective[i];
     }
 
-    // Floating point edge case: fall back to the last valid entry
+    // Fallback
     for (int i = entrys.size(); i-- > 0;) {
         if (effective[i] > 0.0) {
             rolledEntryIndex = i;
@@ -455,10 +457,18 @@ void FillLootboxes()
         everythingLootbox.AddEntry({
             &cosmetic, rarityWeights[cosmetic.rarity]
         });
+
+        characterLootbox.AddEntry({
+            &cosmetic, rarityWeights[cosmetic.rarity]
+        });
     }
 
     for (auto& cosmetic : gunStore.cosmeticsInfo){
         everythingLootbox.AddEntry({
+            &cosmetic, rarityWeights[cosmetic.rarity]
+        });
+
+        gunLootbox.AddEntry({
             &cosmetic, rarityWeights[cosmetic.rarity]
         });
     }

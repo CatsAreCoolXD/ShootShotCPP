@@ -417,6 +417,9 @@ class Lootbox {
         bool Update();
         void AddEntry(LootboxEntry entry) { entrys.push_back(entry); }
         const std::vector<LootboxEntryData>& GetRollDrawData() const { return rollData; }
+
+        // I got lazy
+        bool spinningLootbox = false;
     private:
         std::vector<LootboxEntry> entrys;
         std::vector<LootboxEntryData> rollData;
@@ -441,5 +444,7 @@ inline CosmeticInfo* FindCharacter(CharacterId target){
 }
 
 inline Lootbox everythingLootbox;
+inline Lootbox gunLootbox;
+inline Lootbox characterLootbox;
 
 void FillLootboxes();

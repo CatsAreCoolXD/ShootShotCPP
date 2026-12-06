@@ -184,7 +184,7 @@ int main(){
                 everythingLootbox.Roll(1);
             }
 
-            spinningLootbox = DrawLootbox(everythingLootbox);
+            spinningLootbox = DrawLootbox(everythingLootbox) || DrawLootbox(gunLootbox) || DrawLootbox(characterLootbox);
 
             std::string fpsText = (std::string)"FPS: " + std::to_string(int(cg::GetAverageFPS()));
             cg::Text(fpsText, cg::Vec2f(10, cg::GetWindowHeight() - cg::MeasureText(fpsText).y - 10));
