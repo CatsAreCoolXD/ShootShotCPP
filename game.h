@@ -88,9 +88,8 @@ inline const std::vector<cg::Color> backgroundColors = {
 };
 
 inline void NewBackgroundColor(){
-    cg::Color ogColor = backgroundTint;
-
     // Garantee a change of color
+    cg::Color ogColor = backgroundTint;
     while (true){
         backgroundTint = backgroundColors[rand() % backgroundColors.size()];
         if (backgroundTint != ogColor) break;
@@ -135,3 +134,5 @@ inline std::vector<Highscore> highscores = {
 
 void LoadHighscoreProfiles();
 void DeleteHighscoreProfiles();
+
+inline bool enableAddictingElements = true;

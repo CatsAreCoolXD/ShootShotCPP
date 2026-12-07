@@ -191,13 +191,16 @@ CosmeticInfo* FindCosmetic(int id, StoreCatalogue& store)
 
 void GameOver()
 {
+    std::cout << "Game Over!\n";
     cg::Play(failSfx);
+
     UpdateSceneChange(SceneDeathScreen, false);
+    
     timeSinceDeath = -0.25; // Wait x amount of seconds before unloading score into money
     timeSinceGunFire = GUN_VAR_INFINITY; // Reset reloading
+
     moneyQueue = score;
     ogMoney = money;
-    std::cout << "Game Over!\n";
 }
 
 void ScaleTex(cg::Texture *tex, cg::Vec2f targetSize)
@@ -492,25 +495,25 @@ void FillLootboxes()
         1
     };
 
-    // for (auto& cosmetic : characterStore.cosmeticsInfo){
-    //     everythingLootbox.AddEntry({
-    //         &cosmetic, rarityWeights[cosmetic.rarity]
-    //     });
+    for (auto& cosmetic : characterStore.cosmeticsInfo){
+        everythingLootbox.AddEntry({
+            &cosmetic, rarityWeights[cosmetic.rarity]
+        });
 
-    //     characterLootbox.AddEntry({
-    //         &cosmetic, rarityWeights[cosmetic.rarity]
-    //     });
-    // }
+        characterLootbox.AddEntry({
+            &cosmetic, rarityWeights[cosmetic.rarity]
+        });
+    }
 
-    // for (auto& cosmetic : gunStore.cosmeticsInfo){
-    //     everythingLootbox.AddEntry({
-    //         &cosmetic, rarityWeights[cosmetic.rarity]
-    //     });
+    for (auto& cosmetic : gunStore.cosmeticsInfo){
+        everythingLootbox.AddEntry({
+            &cosmetic, rarityWeights[cosmetic.rarity]
+        });
 
-    //     gunLootbox.AddEntry({
-    //         &cosmetic, rarityWeights[cosmetic.rarity]
-    //     });
-    // }
+        gunLootbox.AddEntry({
+            &cosmetic, rarityWeights[cosmetic.rarity]
+        });
+    }
 
     for (auto& cosmetic : modifierStore.cosmeticsInfo){
         everythingLootbox.AddEntry({

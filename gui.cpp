@@ -194,7 +194,7 @@ void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont,
 
     const cg::Vec2f sacButtonSize = cg::Vec2f(backButtonSize.x * 3.f, backButtonSize.y);
     const cg::Vec2f sacButtonPos = cg::Vec2f(backButtonPos.x, backButtonPos.y - sacButtonSize.y * 1.1f);
-    if (store->storeId != ModifierStoreId && cg::GUIButton("Sacrifice", sacButtonPos, sacButtonSize) && canClickButtons)
+    if (enableAddictingElements && store->storeId != ModifierStoreId && cg::GUIButton("Sacrifice", sacButtonPos, sacButtonSize) && canClickButtons)
         sacrificing = !sacrificing;
 
     if (store->storeId != GunStoreId) return;
