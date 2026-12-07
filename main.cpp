@@ -130,7 +130,7 @@ int main(){
 
             if (scene == SceneStore){
                 player.SetScale(2.f);
-                DrawStore(targetStoreCatalogue, player, &smallFont);
+                DrawStore(targetStoreCatalogue, player, &smallFont, !spinningLootbox);
             }
 
             if (scene == SceneMainMenu){
@@ -171,7 +171,7 @@ int main(){
                 cg::PushPrimaryColor(backgroundInverseColor);
                 cg::Text(std::format("Lootbox (${})", price), buyLootboxTextPos, FLAG_CENTERED);
                 cg::PopStyle();
-                if (cg::GUIButton("Buy Lootbox", buyLootboxButtonPos, cg::Vec2f(cg::GetWindowWidth() / 6.f, cg::GetWindowHeight() / 10.f), FLAG_CENTERED)){
+                if (cg::GUIButton("Buy Lootbox", buyLootboxButtonPos, cg::Vec2f(cg::GetWindowWidth() / 6.f, cg::GetWindowHeight() / 10.f), FLAG_CENTERED) && !spinningLootbox){
                     if (money >= price) {
                         money -= price;
                         everythingLootbox.Roll();

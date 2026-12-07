@@ -4,7 +4,7 @@
 
 #include "cosmetics.h"
 
-void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont);
+void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont, bool canClickButtons);
 
 void DrawLeaderboard(Highscore playerHighscore, cg::Texture* playerTex);
 

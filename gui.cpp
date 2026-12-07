@@ -4,7 +4,7 @@
 
 bool sacrificing = false;
 
-bool DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, Player& player, cg::Font *descriptionFont)
+bool DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, Player& player, cg::Font *descriptionFont, bool canClickButtons)
 {
     const float spacing = cg::GetWindowWidth() * 0.025f;
     const float padding = spacing / 4.f;
@@ -60,7 +60,7 @@ bool DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, Player& play
     std::string buttonText = cosmetic.owned ? (target->id == cosmetic.id ? "Equipped" : "Equip") : ("Buy for $" + std::to_string(cosmetic.price));
     if (cosmetic.owned && sacrificing && !isDefaultCosmetic) buttonText = "Sacrifice";
     cg::PushPrimaryColor(rarityColors[cosmetic.rarity]);
-    if (cg::GUIButton(buttonText, buyButtonPos, buttonSize, FLAG_CENTERED)){
+    if (cg::GUIButton(buttonText, buyButtonPos, buttonSize, FLAG_CENTERED) && canClickButtons){
         if (cosmetic.owned && sacrificing && !isDefaultCosmetic){ // Make sure that this isnt a default cosmetic, since you can't sacrifice that
             cosmetic.owned = false;
             if (cosmetic.storeId == CharacterStoreId) characterLootbox.Roll(cosmetic.rarity);
@@ -153,7 +153,7 @@ void FreeStoreCatalogues(){
     }
 }
 
-void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont)
+void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont, bool canClickButtons)
 {
     static float offset = 0;
     offset += cg::GetMouseScroll().y * -50;
@@ -162,18 +162,18 @@ void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont)
 
     CosmeticInfo* hoveringCosmetic = nullptr;
     for (int i = 0; i < store->nItems; i++) {
-        if (DrawStoreItem(store->cosmeticsInfo[i], offset, i, player, descriptionFont))
+        if (DrawStoreItem(store->cosmeticsInfo[i], offset, i, player, descriptionFont, canClickButtons))
             hoveringCosmetic = &store->cosmeticsInfo[i];
     }
 
     const cg::Vec2f backButtonSize = cg::Vec2f(cg::GetWindowWidth() * 0.05f, cg::GetWindowWidth() * 0.05f);
     const cg::Vec2f backButtonPos = cg::Vec2f(cg::GetWindowWidth() * 0.05f, cg::GetWindowHeight() - cg::GetWindowWidth() * 0.05f) - backButtonSize / 2.f;
-    if (cg::GUIButton("X", backButtonPos, backButtonSize))
+    if (cg::GUIButton("X", backButtonPos, backButtonSize) && canClickButtons)
         UpdateSceneChange(SceneMainMenu, false);
 
     const cg::Vec2f sacButtonSize = cg::Vec2f(backButtonSize.x * 3.f, backButtonSize.y);
     const cg::Vec2f sacButtonPos = cg::Vec2f(backButtonPos.x, backButtonPos.y - sacButtonSize.y * 1.1f);
-    if (cg::GUIButton("Sacrifice", sacButtonPos, sacButtonSize))
+    if (cg::GUIButton("Sacrifice", sacButtonPos, sacButtonSize) && canClickButtons)
         sacrificing = !sacrificing;
 
     if (store->storeId != GunStoreId) return;

@@ -133,7 +133,13 @@ void Player::Update(){
                 timeSinceGunFire = 0.f;
 
                 cg::Vec2f newVelocity = delta.Normalized() * intensity * 2.5f * CalculateSpread(gun->gunSpread);
-                velocity.x += newVelocity.x;
+
+                // If the player shoots in the opposite direction then its current velocity, reset velocity
+                if (std::signbit(newVelocity.x) != std::signbit(velocity.x)){
+                    velocity.x = newVelocity.x;
+                } else
+                    velocity.x += newVelocity.x;
+
                 velocity.y = newVelocity.y;
 
                 cg::Play(explosionSfx);
