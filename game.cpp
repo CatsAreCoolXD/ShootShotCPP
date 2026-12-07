@@ -134,7 +134,7 @@ void Player::Update(){
 
                 cg::Vec2f newVelocity = delta.Normalized() * intensity * 2.5f * CalculateSpread(gun->gunSpread);
 
-                // If the player shoots in the opposite direction then its current velocity, reset velocity
+                // If the player shoots in the opposite direction then its current velocity, reset the velocity.
                 if (std::signbit(newVelocity.x) != std::signbit(velocity.x)){
                     velocity.x = newVelocity.x;
                 } else
@@ -150,9 +150,8 @@ void Player::Update(){
     timeSinceGunFire += deltaTime;
 
     // Clamp speed
-    // constexpr float maxSpeed = 500.f;
-    // if (velocity.Length() > maxSpeed)
-    //     velocity = velocity.Normalized() * maxSpeed;
+    float speedLimit = maxSpeed;
+    velocity.x = std::clamp(velocity.x, -speedLimit, speedLimit);
 
     if (pos.x < 0)
         pos.x += cg::GetWindowWidth();
@@ -239,8 +238,10 @@ void GenerateCoin(cg::Vec2f lastCoinPos)
     }
 
     nextCoinPositions.push_back(newCoinPos);
-    coins.emplace_back(nextCoinPositions.front());
-    nextCoinPositions.erase(nextCoinPositions.begin());
+    if (coins.size() < amountOfCoins) {
+        coins.emplace_back(nextCoinPositions.front());
+        nextCoinPositions.erase(nextCoinPositions.begin());
+    }
 }
 
 struct StyleTextEntry {
@@ -307,7 +308,6 @@ void UpdateCoins(Player& player)
 
     for (int i : collectedCoins){
         std::cout << "Collected coin at index " << i << std::endl;
-        GenerateCoin(coins[i].pos);
         coins.erase(coins.begin() + i);
 
         float stylePoints = std::abs(player.velocity.x / 300.f);
@@ -325,20 +325,20 @@ void UpdateCoins(Player& player)
         if (gunId == GIDGrenadeLauncher) stylePoints * 2.f;
         if (std::floor(stylePoints) > 0) stylePointEntrys.push_back(StyleTextEntry{stylePoints, 0.0, GetRandomPosition()});
 
-        // The more coins collected, the less score coins give
-        const float coinDegration = 100.f;
-
-        float coinValue = 10.f;
         if (charId == CIDFlabbergasted) coinValue += 2;
         if (charId == CIDDinosaur) coinValue += 3;
         if (gunId == GIDFlamethrower) coinValue += 5;
 
         if (charId == CIDSkull) coinValue -= 2;
         if (charId == CIDLaughing) coinValue -= 3;
-        score += coinValue * exp(-coinsCollected / coinDegration) + stylePoints;
+        score += coinValue + stylePoints;
         coinsCollected++;
 
         NewBackgroundColor();
+    }
+
+    while (coins.size() < amountOfCoins){
+        GenerateCoin();
     }
 }
 
@@ -492,23 +492,34 @@ void FillLootboxes()
         1
     };
 
-    for (auto& cosmetic : characterStore.cosmeticsInfo){
+    // for (auto& cosmetic : characterStore.cosmeticsInfo){
+    //     everythingLootbox.AddEntry({
+    //         &cosmetic, rarityWeights[cosmetic.rarity]
+    //     });
+
+    //     characterLootbox.AddEntry({
+    //         &cosmetic, rarityWeights[cosmetic.rarity]
+    //     });
+    // }
+
+    // for (auto& cosmetic : gunStore.cosmeticsInfo){
+    //     everythingLootbox.AddEntry({
+    //         &cosmetic, rarityWeights[cosmetic.rarity]
+    //     });
+
+    //     gunLootbox.AddEntry({
+    //         &cosmetic, rarityWeights[cosmetic.rarity]
+    //     });
+    // }
+
+    for (auto& cosmetic : modifierStore.cosmeticsInfo){
         everythingLootbox.AddEntry({
             &cosmetic, rarityWeights[cosmetic.rarity]
         });
-
-        characterLootbox.AddEntry({
-            &cosmetic, rarityWeights[cosmetic.rarity]
-        });
     }
+}
 
-    for (auto& cosmetic : gunStore.cosmeticsInfo){
-        everythingLootbox.AddEntry({
-            &cosmetic, rarityWeights[cosmetic.rarity]
-        });
-
-        gunLootbox.AddEntry({
-            &cosmetic, rarityWeights[cosmetic.rarity]
-        });
-    }
+void IncreaseModifierLevel(CosmeticInfo* modifier){
+    modifier->price += modifier->gunReloadTime; // Increase effect of modifier
+    modifier->gunPower++; // Increase modifier level
 }

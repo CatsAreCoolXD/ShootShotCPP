@@ -23,7 +23,8 @@ enum Rarity {
 
 enum StoreId {
     CharacterStoreId,
-    GunStoreId
+    GunStoreId,
+    ModifierStoreId
 };
 
 struct CosmeticInfo {
@@ -387,9 +388,62 @@ inline float maxGunPower = 0.f;
 inline double maxGunReloadTime = 0.f;
 inline float maxGunSpread = 0.f;
 
-inline std::vector<StoreCatalogue*> storeCatalogues = {&characterStore, &gunStore};
+enum ModifierID {
+    MIDCoinValue,
+    MIDCoinAmount,
+    MIDMaxSpeed,
+    MIDLastItem
+};
 
-void LoadStoreCatalogues(Player& player, float size);
+inline StoreCatalogue modifierStore {
+    MIDLastItem,
+    ModifierStoreId,
+    {
+        {
+            MIDCoinValue,
+            "Coin Value",
+            "${} -> ${}",
+            "tex/coins/coin1.png",
+            8, // Instead of price this will be used as the current value of the modifier
+            Rare,
+            3, // This will be used as level
+            2 // This will be used as increment when buying
+        },
+        {
+            MIDCoinAmount,
+            "Amount of Coins",
+            "{} -> {}",
+            "tex/coins/coin1.png",
+            1, // Instead of price this will be used as the current value of the modifier
+            Legendary,
+            6, // This will be used as level
+            1 // This will be used as increment when buying
+            
+        },
+        {
+            MIDMaxSpeed,
+            "Max Speed",
+            "{} -> {}",
+            "tex/characters/cooldude.png",
+            500, // Instead of price this will be used as the current value of the modifier
+            Epic,
+            1, // This will be used as level
+            250 // This will be used as increment when buying
+        }
+    },
+
+    TSCLinear
+};
+
+inline int& coinValue = modifierStore.cosmeticsInfo[0].price;
+inline int& amountOfCoins = modifierStore.cosmeticsInfo[1].price;
+inline int& maxSpeed = modifierStore.cosmeticsInfo[2].price;
+
+void IncreaseModifierLevel(CosmeticInfo* modifier);
+
+inline std::vector<StoreCatalogue*> storeCatalogues = {&characterStore, &gunStore, &modifierStore};
+
+void LoadStoreCatalogues(Player& player);
 void FreeStoreCatalogues();
 
 struct LootboxEntry {

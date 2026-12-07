@@ -28,7 +28,7 @@ int main(){
         cg::PushFont(font);
 
         Player player(cg::GetWindowSize() / 2.f, 100);
-        LoadStoreCatalogues(player, 100);
+        LoadStoreCatalogues(player);
 
         cg::Texture background("tex/background.png");
         background.SetOrigin(cg::Vec2f(0,0));
@@ -144,7 +144,7 @@ int main(){
                 cg::PopFont();
                 
                 cg::Vec2f size(cg::GetWindowWidth() / 5.f, cg::GetWindowHeight() / 10.f);
-                cg::Vec2f buttonPos = cg::Vec2f(cg::GetWindowSize() / 2.f) - size / 2.f;
+                cg::Vec2f buttonPos = cg::Vec2f(cg::GetWindowSize() / 1.9f) - size / 2.f;
                 const float spacing = cg::GetWindowHeight() * 0.05f;
                 if (cg::GUIButton("Start", buttonPos, size) && !spinningLootbox) {
                     UpdateSceneChange(SceneGame, false);
@@ -160,6 +160,12 @@ int main(){
                 buttonPos.y -= size.y + spacing;
                 if (cg::GUIButton("Gun Store", buttonPos, size) && !spinningLootbox) {
                     targetStoreCatalogue = &gunStore;
+                    UpdateSceneChange(SceneStore, false);
+                }
+
+                buttonPos.y -= size.y + spacing;
+                if (cg::GUIButton("Modifiers", buttonPos, size) && !spinningLootbox) {
+                    targetStoreCatalogue = &modifierStore;
                     UpdateSceneChange(SceneStore, false);
                 }
 

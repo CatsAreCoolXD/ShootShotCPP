@@ -49,15 +49,26 @@ bool DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, Player& play
     cg::Text(cosmetic.name, titleTextPos, FLAG_CENTERED | FLAG_USE_SECONDARY_COLOR);
 
     cg::PushFont(*descriptionFont);
-    cg::Text(cosmetic.description, descriptionTextPos, FLAG_CENTERED | FLAG_USE_SECONDARY_COLOR);
+    int nextValue = cosmetic.price + int(cosmetic.gunReloadTime); // Will be garbage if the cosmetic isn't a modifier
+    cg::Text(
+        std::vformat(
+            cosmetic.description, 
+            std::make_format_args(
+                cosmetic.price, 
+                nextValue)
+            ), 
+        descriptionTextPos, 
+        FLAG_CENTERED | FLAG_USE_SECONDARY_COLOR
+    );
     cg::PopFont();
     cg::PopStyle();
 
     CosmeticInfo*& target = (cosmetic.storeId == CharacterStoreId) ? player.GetCurrentCharacter() : player.GetCurrentGun();
     bool isDefaultCosmetic = cosmetic.price == 0;
+    const int price = (cosmetic.storeId != ModifierStoreId) ? cosmetic.price : (exp(cosmetic.gunPower)); // Exponential growth
 
     cg::Vec2f buyButtonPos = descriptionTextPos - cg::Vec2f(0, descriptionSize.y / 2.f + padding + buttonSize.y / 2.f);
-    std::string buttonText = cosmetic.owned ? (target->id == cosmetic.id ? "Equipped" : "Equip") : ("Buy for $" + std::to_string(cosmetic.price));
+    std::string buttonText = (cosmetic.owned && cosmetic.storeId != ModifierStoreId) ? (target->id == cosmetic.id ? "Equipped" : "Equip") : ("Buy for $" + std::to_string(price));
     if (cosmetic.owned && sacrificing && !isDefaultCosmetic) buttonText = "Sacrifice";
     cg::PushPrimaryColor(rarityColors[cosmetic.rarity]);
     if (cg::GUIButton(buttonText, buyButtonPos, buttonSize, FLAG_CENTERED) && canClickButtons){
@@ -72,14 +83,19 @@ bool DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, Player& play
                 target = &gunStore.cosmeticsInfo[0];
             else if (cosmetic.storeId == CharacterStoreId)
                 target = &characterStore.cosmeticsInfo[0];
-        } else if (!cosmetic.owned && money >= cosmetic.price){
+        } else if (!cosmetic.owned && money >= price){
             std::cout << "Bought " << cosmetic.name << ".\n";
-            money -= cosmetic.price;
-            cosmetic.owned = true;
+            money -= price;
+
+            if (cosmetic.storeId != ModifierStoreId) 
+                cosmetic.owned = true;
+            else // Cosmetic is a modifier
+                IncreaseModifierLevel(&cosmetic);
+
             cg::Sound* purchaseSound = (rand() % 2) == 0 ? purchase1 : purchase2;
             cg::Play(purchaseSound, 2.f);
 
-            target = &cosmetic;
+            if (cosmetic.storeId != ModifierStoreId) target = &cosmetic;
         } else if (cosmetic.owned)
             target = &cosmetic;
     }
@@ -94,14 +110,16 @@ bool DrawStoreItem(CosmeticInfo& cosmetic, float offset, int index, Player& play
     return false;
 }
 
-void LoadStoreCatalogues(Player& player, float size)
+void LoadStoreCatalogues(Player& player)
 {
     for (StoreCatalogue* store : storeCatalogues) {
-        // Sort items by rarity, then by price
-        std::sort(store->cosmeticsInfo.begin(), store->cosmeticsInfo.end(), [](const CosmeticInfo& a, const CosmeticInfo& b){
-            if (a.rarity == b.rarity) return a.price < b.price;
-            return a.rarity < b.rarity;
-        });
+        if (store->storeId != ModifierStoreId){
+            // Sort items by rarity, then by price
+            std::sort(store->cosmeticsInfo.begin(), store->cosmeticsInfo.end(), [](const CosmeticInfo& a, const CosmeticInfo& b){
+                if (a.rarity == b.rarity) return a.price < b.price;
+                return a.rarity < b.rarity;
+            });
+        }
 
         for (int i = 0; i < store->nItems; i++){
             CosmeticInfo& cosmetic = store->cosmeticsInfo[i];
@@ -109,6 +127,7 @@ void LoadStoreCatalogues(Player& player, float size)
                 (store->scalingMethod == TSCLinear) ? MIN_LINEAR : MIN_NEAREST, 
                 (store->scalingMethod == TSCLinear) ? MAG_LINEAR : MAG_NEAREST
             );
+
             tex->FlipVertically();
             store->textures.push_back(tex);
 
@@ -124,7 +143,7 @@ void LoadStoreCatalogues(Player& player, float size)
                 maxGunSpread = std::max(maxGunSpread, cosmetic.gunSpread);
             }
 
-            if (i > 0) continue;
+            if (i > 0 || store->storeId == ModifierStoreId) continue;
 
             // Equip default item
             cosmetic.owned = true;
@@ -168,12 +187,14 @@ void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont,
 
     const cg::Vec2f backButtonSize = cg::Vec2f(cg::GetWindowWidth() * 0.05f, cg::GetWindowWidth() * 0.05f);
     const cg::Vec2f backButtonPos = cg::Vec2f(cg::GetWindowWidth() * 0.05f, cg::GetWindowHeight() - cg::GetWindowWidth() * 0.05f) - backButtonSize / 2.f;
-    if (cg::GUIButton("X", backButtonPos, backButtonSize) && canClickButtons)
+    if (cg::GUIButton("X", backButtonPos, backButtonSize) && canClickButtons) {
         UpdateSceneChange(SceneMainMenu, false);
+        sacrificing = false;
+    }
 
     const cg::Vec2f sacButtonSize = cg::Vec2f(backButtonSize.x * 3.f, backButtonSize.y);
     const cg::Vec2f sacButtonPos = cg::Vec2f(backButtonPos.x, backButtonPos.y - sacButtonSize.y * 1.1f);
-    if (cg::GUIButton("Sacrifice", sacButtonPos, sacButtonSize) && canClickButtons)
+    if (store->storeId != ModifierStoreId && cg::GUIButton("Sacrifice", sacButtonPos, sacButtonSize) && canClickButtons)
         sacrificing = !sacrificing;
 
     if (store->storeId != GunStoreId) return;
@@ -413,7 +434,8 @@ bool DrawLootbox(Lootbox &lootbox)
             lootbox.spinningLootbox = false;
             CosmeticInfo* cosmetic = lootbox.GetRolledCosmetic();
             if (cosmetic->owned) money += cosmetic->price;
-            else cosmetic->owned = true;
+            else if (cosmetic->storeId != ModifierStoreId) cosmetic->owned = true;
+            else IncreaseModifierLevel(cosmetic);
         }
     }
     return lootbox.spinningLootbox;
