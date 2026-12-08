@@ -62,7 +62,6 @@ inline double timeSinceGunFire = 100000;
 inline int moneyQueue = 0;
 
 inline int score = 0;
-inline int coinsCollected = 0;
 inline std::vector<Coin> coins;
 inline std::vector<cg::Vec2f> nextCoinPositions;
 
@@ -136,3 +135,4 @@ void LoadHighscoreProfiles();
 void DeleteHighscoreProfiles();
 
 inline bool enableAddictingElements = true;
+inline bool testingMode = false;

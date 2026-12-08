@@ -97,7 +97,7 @@ float Lerp(float a, float b, float t){
 cg::Vec2f CalculateSpread(float gunSpread){
     cg::Vec2f spread = cg::Vec2f(rand() % 200, rand() % 200) / 1000;
     spread = spread.Normalized();
-    cg::Vec2f effectiveSpread = cg::Vec2f(Lerp(1.f, spread.x, gunSpread), Lerp(1.f, spread.y, gunSpread));
+    cg::Vec2f effectiveSpread = cg::Vec2f(Lerp(1.f, spread.x, gunSpread / maxGunSpread), Lerp(1.f, spread.y, gunSpread / maxGunSpread));
     return effectiveSpread;
 }
 
@@ -120,8 +120,12 @@ void Player::Update(){
 
     constexpr float maxBoost = 500.f;
     if (!blockGunFire && scene == SceneGame && cg::IsMouseButtonDown(MOUSE_BUTTON_LEFT) && timeSinceGunFire > gun->gunReloadTime && pos.y < cg::GetWindowHeight()){
-        if (gun->id == GIDRevolver && rand() % 10 == 0){
-            blockGunFire = true;
+        if (gun->id == GIDTeleporter){
+            pos = cg::GetMousePos();
+            velocity = cg::Vec2f(0,0);
+            timeSinceGunFire = 0.0;
+        } else if (gun->id == GIDRevolver && rand() % 10 == 0){
+            timeSinceGunFire = 0.0;
         } else {
             cg::Vec2f delta = pos - cg::Vec2f(cg::GetMousePos());
             if (gun->id == GIDGasterBlaster || gun->id == GIDLaserGun) {
@@ -130,7 +134,7 @@ void Player::Update(){
                 velocity = cg::Vec2f(0.f, 0.f);
             } else {
                 float intensity = 200.f * gun->gunPower;//std::min(delta.Length(), maxBoost) * gun->gunPower;
-                timeSinceGunFire = 0.f;
+                timeSinceGunFire = 0.0;
 
                 cg::Vec2f newVelocity = delta.Normalized() * intensity * 2.5f * CalculateSpread(gun->gunSpread);
 
@@ -328,14 +332,15 @@ void UpdateCoins(Player& player)
         if (gunId == GIDGrenadeLauncher) stylePoints * 2.f;
         if (std::floor(stylePoints) > 0) stylePointEntrys.push_back(StyleTextEntry{stylePoints, 0.0, GetRandomPosition()});
 
-        if (charId == CIDFlabbergasted) coinValue += 2;
-        if (charId == CIDDinosaur) coinValue += 3;
-        if (gunId == GIDFlamethrower) coinValue += 5;
+        int realCoinValue = coinValue;
+        if (charId == CIDFlabbergasted) realCoinValue += 2;
+        if (charId == CIDDinosaur) realCoinValue += 3;
+        if (gunId == GIDFlamethrower) realCoinValue += 5;
+        if (gunId == GIDEmeraldGun) realCoinValue *= 2;
 
-        if (charId == CIDSkull) coinValue -= 2;
-        if (charId == CIDLaughing) coinValue -= 3;
-        score += coinValue + stylePoints;
-        coinsCollected++;
+        if (charId == CIDSkull) realCoinValue -= 2;
+        if (charId == CIDLaughing) realCoinValue -= 3;
+        score += realCoinValue + stylePoints;
 
         NewBackgroundColor();
     }
@@ -496,6 +501,8 @@ void FillLootboxes()
     };
 
     for (auto& cosmetic : characterStore.cosmeticsInfo){
+        if (cosmetic.owned) continue;
+
         everythingLootbox.AddEntry({
             &cosmetic, rarityWeights[cosmetic.rarity]
         });
@@ -506,6 +513,8 @@ void FillLootboxes()
     }
 
     for (auto& cosmetic : gunStore.cosmeticsInfo){
+        if (cosmetic.owned) continue;
+        
         everythingLootbox.AddEntry({
             &cosmetic, rarityWeights[cosmetic.rarity]
         });

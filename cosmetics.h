@@ -91,10 +91,14 @@ enum GunId {
     GIDSubmachineGun,
     GIDLaserGun,
     GIDGasterBlaster,
+    GIDMinigun,
+    GIDSuppressedPistol,
+    GIDBetsy,
+    GIDTeleporter,
+    GIDMaxwell,
+    GIDEmeraldGun,
     GIDLastItem
 };
-
-#include "game.h"
 
 // https://www.color-hex.com/color-palette/38466
 inline const cg::Color rarityColors[6] = {
@@ -376,8 +380,80 @@ inline StoreCatalogue gunStore {
             0.f,
             0.05f,
             180.f
+        },
+        {
+            GIDMinigun,
+            "Minigun",
+            "Pew pew pew!",
+            "tex/guns/11.png",
+            1999,
+            Rare,
+            0.5f,
+            0.05f,
+            1.f,
+            0.1f
+        },
+        {
+            GIDSuppressedPistol,
+            "Suppressed Pistol",
+            "For all your quiet needs.",
+            "tex/guns/5.png",
+            599,
+            Common,
+            1.2f,
+            0.3f,
+            0.05f
+        },
+        {
+            GIDBetsy,
+            "Betsy",
+            "Straight from the 18th century.",
+            "tex/guns/Betsy.png",
+            899,
+            Common,
+            1.75f,
+            0.5f,
+            0.4f
+        },
+        {
+            GIDTeleporter,
+            "Teleporter",
+            "Magic machine.\n\n- Teleportation: Teleports you to your cursor on click.",
+            "tex/guns/Icon29_40.png",
+            19999,
+            Mythical,
+            GUN_VAR_INFINITY,
+            0.75f,
+            0.f,
+            0.05f,
+            45.f
+        },
+        {
+            GIDMaxwell,
+            "Maxwell",
+            "Meow.\n\n- Furpower: Turns you into a furry.",
+            "tex/guns/maxwell.png",
+            9999,
+            Legendary,
+            2.f,
+            0.5f,
+            0.1f,
+            0.05f,
+            0.f
+        },
+        {
+            GIDEmeraldGun,
+            "Emerald Gun",
+            "Oh you're rich...\n\n- Money Shower: Coins are worth double.",
+            "tex/guns/Icon29_08.png",
+            7499,
+            Epic,
+            1.5f,
+            0.5f,
+            0.f,
+            0.05f,
+            45.f
         }
-        // Another gun that teleports player to cursor on click
     },
 
     // Textures are pixel art so scale them appropriatly.
@@ -438,6 +514,8 @@ inline StoreCatalogue modifierStore {
 inline int& coinValue = modifierStore.cosmeticsInfo[0].price;
 inline int& amountOfCoins = modifierStore.cosmeticsInfo[1].price;
 inline int& maxSpeed = modifierStore.cosmeticsInfo[2].price;
+
+#include "game.h"
 
 void IncreaseModifierLevel(CosmeticInfo* modifier);
 

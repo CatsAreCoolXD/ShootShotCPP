@@ -177,7 +177,7 @@ void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont,
     static float offset = 0;
     offset += cg::GetMouseScroll().y * -50;
 
-    offset = std::clamp(offset, 0.f, store->nItems * cg::GetWindowWidth() * 0.225f);
+    offset = std::clamp(offset, 0.f, (store->nItems - 2) * cg::GetWindowWidth() / 5.f);
 
     CosmeticInfo* hoveringCosmetic = nullptr;
     for (int i = 0; i < store->nItems; i++) {
@@ -187,7 +187,7 @@ void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont,
 
     const cg::Vec2f backButtonSize = cg::Vec2f(cg::GetWindowWidth() * 0.05f, cg::GetWindowWidth() * 0.05f);
     const cg::Vec2f backButtonPos = cg::Vec2f(cg::GetWindowWidth() * 0.05f, cg::GetWindowHeight() - cg::GetWindowWidth() * 0.05f) - backButtonSize / 2.f;
-    if (cg::GUIButton("X", backButtonPos, backButtonSize) && canClickButtons) {
+    if ((cg::GUIButton("X", backButtonPos, backButtonSize) || cg::GetKeyDown(KEY_ESCAPE)) && canClickButtons) {
         UpdateSceneChange(SceneMainMenu, false);
         sacrificing = false;
     }

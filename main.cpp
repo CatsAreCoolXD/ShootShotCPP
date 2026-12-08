@@ -10,9 +10,15 @@ int main(int argc, char** argv){
         std::cout << i << ": \"" << argv[i] << "\"" << std::endl;
     }
 
-    if (argc > 1 && std::string(argv[1]) == "-na") {
-        enableAddictingElements = false;
-        std::cout <<  "Disabled addicting elements.\n";
+    for (int i = 1; i < argc; i++) {
+        std::string cmd(argv[i]);
+        if (cmd == "-na") {
+            enableAddictingElements = false;
+            std::cout <<  "Disabled addicting elements.\n";
+        } else if (cmd == "-t") { // testing
+            testingMode = true;
+            std::cout << "Enabled testing mode.\n";
+        }
     }
 
     cg::WindowSettings settings;
@@ -22,7 +28,7 @@ int main(int argc, char** argv){
     cg::Initialize("ShootShot", cg::Vec2i(1920, 1080), settings);
     cg::SetFPSLimit(1000);
     cg::SetConfig(CGGL_CONFIG_VSYNC, true);
-    cg::SetConfig(CGGL_CONFIG_QUIT_ON_KEY_ESCAPE, true);
+    cg::SetConfig(CGGL_CONFIG_QUIT_ON_KEY_ESCAPE, false);
 
     cg::SetBackgroundColor(cg::Color(255,255,255));
 
@@ -200,8 +206,12 @@ int main(int argc, char** argv){
             blockGunFire = false;
         }
 
-        if (cg::GetKeyDown(KEY_T)){
+        if (testingMode && cg::GetKeyDown(KEY_T)){
             money += 50000;
+        }
+
+        if (testingMode && cg::GetKeyDown(KEY_R)){
+            everythingLootbox.Roll();
         }
 
         // Todo: Make a death screen with stuff like revive, unlock a new character etc
