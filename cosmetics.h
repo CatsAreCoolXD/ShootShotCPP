@@ -238,7 +238,7 @@ inline StoreCatalogue characterStore {
         {
             CIDCat,
             "Cat",
-            "Meow.\n\n- Furminization: Dangers become balls of wool.",
+            "Meow.\n\n- Furminization: Fireballs become balls of wool.\n- Cutiepie: Coins give you extra cutie-points.",
             "tex/characters/cat.png",
             4999,
             Epic
@@ -325,7 +325,7 @@ inline StoreCatalogue gunStore {
             "tex/guns/38.png",
             27999,
             Mythical,
-            1.5f,
+            2.f,
             0.05f,
             0.5f,
             0.1f

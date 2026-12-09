@@ -78,6 +78,8 @@ int main(int argc, char** argv){
     bool spinningLootbox = false;
     FillLootboxes();
 
+    LoadFireballTexture();
+
     // std::vector<int> rolledRarities(6, 0);
 
     // int sacrificedRarity = Common;
@@ -113,7 +115,7 @@ int main(int argc, char** argv){
         background.SetTint(backgroundTint);
         cg::Draw(background);
 
-        cg::Color backgroundInverseColor = cg::Color(255 - backgroundTint.r, 255 - backgroundTint.g, 255 - backgroundTint.b);
+        backgroundInverseColor = cg::Color(255 - backgroundTint.r, 255 - backgroundTint.g, 255 - backgroundTint.b);
         if (scene == SceneMainMenu || scene == SceneStore){
             cg::PushPrimaryColor(backgroundInverseColor);
             cg::Text("Money: $" + std::to_string(money), cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() * 0.95f), FLAG_CENTERED);
@@ -134,6 +136,10 @@ int main(int argc, char** argv){
 
             player.Update();
             UpdateCoins(player);
+
+            cg::PushFont(bigFont);
+            UpdateFireballs(player);
+            cg::PopFont();
         } else {
             player.pos = cg::Vec2f(cg::GetWindowWidth() / 2.f, cg::GetWindowHeight() * 0.825f);
             if (scene != SceneStore) player.SetScale(1.f);
@@ -231,12 +237,15 @@ int main(int argc, char** argv){
     // Break line
     std::cout << std::endl;
 
+    // Cleanup
+
     font.Free();
     smallFont.Free();
     bigFont.Free();
     scoreFont.Free();
 
     FreeStoreCatalogues();
+    FreeFireballTexture();
 
     DeleteHighscoreProfiles();
 

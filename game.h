@@ -56,6 +56,28 @@ class Coin {
         cg::Vec2f pos;
 };
 
+#define SPIKE_SIZE cg::Vec2f(200, 200)
+
+inline cg::Texture fireballTex, woolBallTex;
+
+void LoadFireballTexture();
+void FreeFireballTexture();
+
+class Fireball {
+    public:
+        Fireball() = default;
+        Fireball(float y);
+
+        void Update(Player& player);
+        void Draw(cg::Texture& tex);
+        cg::Vec2f pos;
+    private:
+        double spawnTimer = 2.0;
+};
+
+inline std::vector<Fireball> fireballs;
+void UpdateFireballs(Player& player);
+
 inline int ogMoney = 0;
 inline int money = 0;
 inline double timeSinceDeath = 0;
@@ -72,6 +94,7 @@ void GameOver(Player& player);
 
 void ScaleTex(cg::Texture* tex, cg::Vec2f targetSize);
 
+inline cg::Color backgroundInverseColor;
 inline cg::Color backgroundTint;
 inline const std::vector<cg::Color> backgroundColors = {
     cg::Color(255, 0, 0),

@@ -129,14 +129,14 @@ void Player::Update(){
             cg::Vec2f delta = pos - cg::Vec2f(cg::GetMousePos());
             if (gun->id == GIDGasterBlaster || gun->id == GIDLaserGun) {
                 if (gun->id == GIDLaserGun) delta = delta * -1.f;
-                pos = pos - delta.Normalized() * 20.f;
+                pos = pos - delta.Normalized() * 10.f;
                 velocity = cg::Vec2f(0.f, 0.f);
             } else {
                 float intensity = 200.f * gun->gunPower;//std::min(delta.Length(), maxBoost) * gun->gunPower;
                 timeSinceGunFire = 0.0;
 
                 cg::Vec2f newVelocity = delta.Normalized() * intensity * 2.5f * CalculateSpread(gun->gunSpread);
-
+                
                 // If the player shoots in the opposite direction then its current velocity, reset the velocity.
                 if (std::signbit(newVelocity.x) != std::signbit(velocity.x)){
                     velocity.x = newVelocity.x;
@@ -197,7 +197,7 @@ CosmeticInfo* FindCosmetic(int id, StoreCatalogue& store)
     return nullptr;
 }
 
-void GameOver(Player& player)
+void GameOver(Player &player)
 {
     std::cout << "Game Over!\n";
     cg::Play(failSfx);
@@ -210,6 +210,8 @@ void GameOver(Player& player)
 
     moneyQueue = score;
     ogMoney = money;
+
+    fireballs.clear();
 }
 
 void ScaleTex(cg::Texture *tex, cg::Vec2f targetSize)
@@ -339,7 +341,7 @@ void UpdateCoins(Player& player)
 
         int realCoinValue = coinValue;
         if (charId == CIDFlabbergasted) realCoinValue += 2;
-        if (charId == CIDDinosaur) realCoinValue += 3;
+        if (charId == CIDDinosaur || charId == CIDCat) realCoinValue += 3;
         if (gunId == GIDFlamethrower) realCoinValue += 5;
         if (gunId == GIDEmeraldGun || charId == CIDDevil) realCoinValue *= 2;
         if (charId == CIDAga || charId == CIDMuga) realCoinValue *= 3;
@@ -540,4 +542,76 @@ void FillLootboxes()
 void IncreaseModifierLevel(CosmeticInfo* modifier){
     modifier->price += modifier->gunReloadTime; // Increase effect of modifier
     modifier->gunPower++; // Increase modifier level
+}
+
+void LoadFireballTexture()
+{
+    fireballTex.LoadImage("tex/fireball.png");
+    woolBallTex.LoadImage("tex/wool.png");
+    woolBallTex.FlipVertically();
+}
+
+void FreeFireballTexture(){
+    fireballTex.Free();
+    woolBallTex.Free();
+}
+
+Fireball::Fireball(float y)
+{
+    pos = cg::Vec2f(cg::GetWindowWidth() * 1.1f, y);
+}
+
+void Fireball::Update(Player &player)
+{
+    constexpr float speed = 1500.f;
+
+    spawnTimer -= cg::GetDeltaTime();
+
+    if (spawnTimer >= 0) return;
+
+    pos.x -= speed * cg::GetDeltaTime();
+
+    if (player.GetCurrentCharacter()->id == CIDCat) return; // Can't die to a ball of wool
+
+    float dst = (player.pos - pos).Length();
+    if (dst < 100) GameOver(player);
+}
+
+void Fireball::Draw(cg::Texture& tex){
+    if (spawnTimer >= 0) {
+        cg::PushPrimaryColor(backgroundInverseColor);
+        cg::Text("!", cg::Vec2f(cg::GetWindowWidth() * 0.9f, pos.y), FLAG_CENTERED);
+        cg::PopStyle();
+    }
+
+    cg::Draw(tex, pos - SPIKE_SIZE / 2.f, SPIKE_SIZE);
+}
+
+constexpr int MAX_FIREBALLS = 3;
+
+void UpdateFireballs(Player& player){
+    std::vector<int> toRemoveFireballs;
+    cg::Texture& tex = (player.GetCurrentCharacter()->id == CIDCat) ? woolBallTex : fireballTex;
+    for (int i = 0; i < fireballs.size(); i++){
+        Fireball& fireball = fireballs[i];
+
+        fireball.Draw(tex);
+        fireball.Update(player);
+
+        if (fireball.pos.x < -100) toRemoveFireballs.insert(toRemoveFireballs.begin(), i);
+    }
+
+    for (int& i : toRemoveFireballs){
+        fireballs.erase(fireballs.begin() + i);
+    }
+
+    static double spawnTimer = 0.0;
+    static double nextSpawn = 1.0;
+    spawnTimer += cg::GetDeltaTime();
+    
+    if (fireballs.size() < MAX_FIREBALLS && spawnTimer > nextSpawn){
+        nextSpawn = 1.0 + double(rand() % 10000) / 3000;
+        spawnTimer = 0.0;
+        fireballs.push_back(Fireball(float(rand() % 10000) / 10000 * cg::GetWindowHeight() * 0.8 + cg::GetWindowHeight() * 0.1));
+    }
 }
