@@ -33,6 +33,7 @@ class Player {
 
         CosmeticInfo*& GetCurrentCharacter() { return character; }
         CosmeticInfo*& GetCurrentGun() { return gun; }
+        cg::Vec2f& GetVelocity() { return velocity; }
 
         float GetDegreesTurned() const { return degreesTurned; }
         void ResetGunRotation() { gunRotationProgress = 0.f; }
@@ -67,7 +68,7 @@ inline std::vector<cg::Vec2f> nextCoinPositions;
 
 inline bool blockGunFire = false;
 
-void GameOver();
+void GameOver(Player& player);
 
 void ScaleTex(cg::Texture* tex, cg::Vec2f targetSize);
 

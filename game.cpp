@@ -118,7 +118,6 @@ void Player::Update(){
     pos = pos + velocity * deltaTime + accel * 0.5f * deltaTime * deltaTime;
     velocity = velocity + accel * deltaTime;
 
-    constexpr float maxBoost = 500.f;
     if (!blockGunFire && scene == SceneGame && cg::IsMouseButtonDown(MOUSE_BUTTON_LEFT) && timeSinceGunFire > gun->gunReloadTime && pos.y < cg::GetWindowHeight()){
         if (gun->id == GIDTeleporter){
             pos = cg::GetMousePos();
@@ -151,25 +150,30 @@ void Player::Update(){
         }
     }
 
-    timeSinceGunFire += deltaTime;
+    timeSinceGunFire += deltaTime * (character->id == CIDDog ? 2.5 : 1.0);
 
     // Clamp speed
     float speedLimit = maxSpeed;
     velocity.x = std::clamp(velocity.x, -speedLimit, speedLimit);
 
-    if (pos.x < 0)
+    if (pos.x < 0) {
+        if (character->id == CIDDevil) GameOver(*this);
         pos.x += cg::GetWindowWidth();
+    }
 
-    if (pos.x > cg::GetWindowWidth())
+    if (pos.x > cg::GetWindowWidth()) {
+        if (character->id == CIDDevil) GameOver(*this);
         pos.x -= cg::GetWindowWidth();
+    }
 
-    if (pos.y > cg::GetWindowHeight() && (gun->id == GIDGasterBlaster || gun->id == GIDLaserGun || std::abs(velocity.y) > 500.f))
+    if (pos.y > cg::GetWindowHeight() && (gun->id == GIDGasterBlaster || gun->id == GIDLaserGun || std::abs(velocity.y) > 500.f)) {
+        if (character->id == CIDDevil) GameOver(*this);
         pos.y = 10;
+    }
 
     if (pos.y < 0) {
-        GameOver();
+        GameOver(*this);
         cg::Play(failSfx);
-        velocity = cg::Vec2f(0,0);
     }
 
     if (scene != SceneDeathScreen) scene = SceneGame;
@@ -193,12 +197,13 @@ CosmeticInfo* FindCosmetic(int id, StoreCatalogue& store)
     return nullptr;
 }
 
-void GameOver()
+void GameOver(Player& player)
 {
     std::cout << "Game Over!\n";
     cg::Play(failSfx);
 
     UpdateSceneChange(SceneDeathScreen, false);
+    player.GetVelocity() = cg::Vec2f(0,0);
     
     timeSinceDeath = -0.25; // Wait x amount of seconds before unloading score into money
     timeSinceGunFire = GUN_VAR_INFINITY; // Reset reloading
@@ -215,7 +220,7 @@ void ScaleTex(cg::Texture *tex, cg::Vec2f targetSize)
 }
 
 cg::Vec2f RandomPos(){
-    const static cg::Vec2f margin(cg::GetWindowWidth() * 0.02f, cg::GetWindowHeight() * 0.05f);
+    const static cg::Vec2f margin(cg::GetWindowWidth() * 0.1f, cg::GetWindowHeight() * 0.1f);
     return cg::Vec2f(Randint(margin.x, cg::GetWindowWidth() - margin.x), Randint(margin.y, cg::GetWindowHeight() - margin.y));
 }
 
@@ -336,7 +341,8 @@ void UpdateCoins(Player& player)
         if (charId == CIDFlabbergasted) realCoinValue += 2;
         if (charId == CIDDinosaur) realCoinValue += 3;
         if (gunId == GIDFlamethrower) realCoinValue += 5;
-        if (gunId == GIDEmeraldGun) realCoinValue *= 2;
+        if (gunId == GIDEmeraldGun || charId == CIDDevil) realCoinValue *= 2;
+        if (charId == CIDAga || charId == CIDMuga) realCoinValue *= 3;
 
         if (charId == CIDSkull) realCoinValue -= 2;
         if (charId == CIDLaughing) realCoinValue -= 3;

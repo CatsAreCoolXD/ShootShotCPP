@@ -60,8 +60,16 @@ struct StoreCatalogue {
     std::vector<cg::Texture*> textures;
 };
 
-// Ids are currently not used, however you should still update them.
-// If you don't, LastItem will be wrong which is actually in use.
+// https://www.color-hex.com/color-palette/38466
+inline const cg::Color rarityColors[6] = {
+    cg::Color(255,255,255),
+    cg::Color(0,112,221),
+    cg::Color(163,53,238),
+    cg::Color(255,128,0),
+    cg::Color(245,66,230),
+    cg::Color(255,234,20)
+};
+
 enum CharacterId {
     CIDCoolDude,
     CIDColdFace,
@@ -74,6 +82,10 @@ enum CharacterId {
     CIDDinosaur,
     CIDLaughing,
     CIDAga,
+    CIDDevil,
+    CIDMuga,
+    CIDCat,
+    CIDDog,
     CIDLastItem
 };
 
@@ -98,16 +110,6 @@ enum GunId {
     GIDMaxwell,
     GIDEmeraldGun,
     GIDLastItem
-};
-
-// https://www.color-hex.com/color-palette/38466
-inline const cg::Color rarityColors[6] = {
-    cg::Color(255,255,255),
-    cg::Color(0,112,221),
-    cg::Color(163,53,238),
-    cg::Color(255,128,0),
-    cg::Color(245,66,230),
-    cg::Color(255,234,20)
 };
 
 /*
@@ -166,8 +168,8 @@ inline StoreCatalogue characterStore {
             "Skull",
             ":skull:\n\n- Undead: Immune to death but coins are nerfed.", // To be changed
             "tex/characters/skull.png",
-            4499,
-            Epic
+            2499,
+            Rare
         },
         {
             CIDVerity,
@@ -182,8 +184,8 @@ inline StoreCatalogue characterStore {
             "Angry Face",
             "Why'd you make them mad??\n\n- Rage: Speeds up time.",
             "tex/characters/angryface.png",
-            3999,
-            Epic
+            2299,
+            Rare
         },
         {
             CIDPsychopath,
@@ -212,10 +214,42 @@ inline StoreCatalogue characterStore {
         {
             CIDAga,
             "Aga",
-            "Aga.\n\n- Aga: Aga.",
+            "Aga.\n\n- Aga: Aga. Aga. Aga.",
             "tex/characters/aga.png",
             29999,
             Mythical
+        },
+        {
+            CIDDevil,
+            "Devil",
+            "Don't make him angry.\n\n- Tartarus: Coins are worth double,\nbut all screen edges kill you.",
+            "tex/characters/devil.png",
+            12999,
+            Legendary
+        },
+        {
+            CIDMuga,
+            "MUGA",
+            "MUGA\n\n- MUGA: MUGA MUGA MUGA",
+            "tex/characters/MUGA.png",
+            29999,
+            Mythical
+        },
+        {
+            CIDCat,
+            "Cat",
+            "Meow.\n\n- Furminization: Dangers become balls of wool.",
+            "tex/characters/cat.png",
+            4999,
+            Epic
+        },
+        {
+            CIDDog,
+            "Dog",
+            "Woof.\n\n- Walkies: Reload time is reduced by 40%.",
+            "tex/characters/dog.png",
+            4999,
+            Epic
         }
     },
 
@@ -481,7 +515,7 @@ inline StoreCatalogue modifierStore {
             "${} -> ${}",
             "tex/coins/coin1.png",
             8, // Instead of price this will be used as the current value of the modifier
-            Rare,
+            Epic,
             3, // This will be used as level
             2 // This will be used as increment when buying
         },
@@ -502,8 +536,8 @@ inline StoreCatalogue modifierStore {
             "{} -> {}",
             "tex/characters/cooldude.png",
             500, // Instead of price this will be used as the current value of the modifier
-            Epic,
-            1, // This will be used as level
+            Rare,
+            2, // This will be used as level
             250 // This will be used as increment when buying
         }
     },
