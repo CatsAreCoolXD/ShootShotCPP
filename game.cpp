@@ -4,6 +4,8 @@
 #include "audio.h"
 #include <format>
 #include <random>
+#include <fstream>
+#include <sstream>
 
 Player::Player(cg::Vec2f pos, float size) : pos(pos), size(size) {}
 
@@ -421,6 +423,24 @@ void DrawStylePointTexts(cg::Font* font)
 
 void LoadHighscoreProfiles()
 {
+    std::ifstream file("highscores.txt");
+    if (!file.is_open()){
+        std::cout << "Couldn't open highscores file!" << std::endl;
+    }
+
+    while (!file.eof()){
+        std::string line;
+        std::getline(file, line);
+        std::stringstream lineSS(line);
+        
+        std::string user, score;
+        std::getline(lineSS, user, ' ');
+        std::getline(lineSS, score, '\n');
+
+        if (user.empty() || score.empty()) continue;
+        highscores.emplace_back(user, std::stoi(score));
+    }
+
     for (Highscore& score : highscores){
         try
         {
