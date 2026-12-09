@@ -441,6 +441,8 @@ void LoadHighscoreProfiles()
         highscores.emplace_back(user, std::stoi(score));
     }
 
+    file.close();
+
     for (Highscore& score : highscores){
         try
         {
