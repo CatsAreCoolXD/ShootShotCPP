@@ -298,6 +298,12 @@ void DrawLeaderboard(Highscore playerHighscore, cg::Texture* playerTex)
     
     std::vector<Highscore> tempHighscores = highscores;
     tempHighscores.push_back(playerHighscore);
+
+    // Make sure there are at least 10 entry's
+    for (int i = 0; i < 11; i++){
+        tempHighscores.emplace_back("", 0).isEmpty = true;
+    }
+
     std::sort(tempHighscores.begin(), tempHighscores.end(), [](Highscore& a, Highscore& b){
         return a.score > b.score;
     });
@@ -327,19 +333,22 @@ void DrawLeaderboard(Highscore playerHighscore, cg::Texture* playerTex)
         std::string user = tempHighscores.size() > i ? tempHighscores[i].user : "";
         std::string score = tempHighscores.size() > i ? std::to_string(tempHighscores[i].score) : "";
 
-        bool isPlayer = tempHighscores[i].isPlayer || (i >= entrys && playerIsOutsideTopTen);
+        bool isEmptyEntry = tempHighscores.size() > i && tempHighscores[i].isEmpty;
+
+        bool isPlayer = tempHighscores.size() > i && tempHighscores[i].isPlayer || (i >= entrys && playerIsOutsideTopTen);
         if (isPlayer) {
             user = "You";
             score = std::to_string(playerHighscore.score);
         }
 
-        user = std::to_string(i + 1) + ". " + user;
+        user = isEmptyEntry ? "" : std::to_string(i + 1) + ". " + user;
+        if (isEmptyEntry) score = "";
 
         cg::Vec2f pos(center.x - size.x / 2.f, center.y + size.y / 2.f - i * entryHeight);
         cg::Rectangle(pos, cg::Vec2f(size.x, entryHeight)); // Line
 
         if (tempHighscores.size() > i) {
-            cg::Texture* pfp = isPlayer ? playerTex: tempHighscores[i].pfp;
+            cg::Texture* pfp = isPlayer ? playerTex : tempHighscores[i].pfp;
             if (pfp){
                 cg::Vec2f ogSize = pfp->GetSize();
                 pfp->SetSize(cg::Vec2f(pfpSize, pfpSize));

@@ -136,23 +136,24 @@ struct Highscore {
     std::string user;
     int score;
     bool isPlayer = false;
+    bool isEmpty = false;
     std::string pfpPath = "";
     cg::Texture* pfp = nullptr;
 };
 
 inline std::vector<Highscore> highscores = {
-    Highscore{"Gabe Newell", 1231},
-    Highscore{"Markiplier", 1229},
-    Highscore{"Lord Verity", 1142},
-    Highscore{"Jensen Huang", 1102},
-    Highscore{"Sam Altman", 999},
-    Highscore{"Jack Black", 866},
-    Highscore{"Donald Duck", 666},
-    Highscore{"MrBeast", 232},
-    Highscore{"Horror Skunx", 120},
-    Highscore{"Captain Sparklez", 50},
-    Highscore{"Judelow", 5},
-    Highscore{"Elon Musk", 3},
+    // Highscore{"Gabe Newell", 1231},
+    // Highscore{"Markiplier", 1229},
+    // Highscore{"Lord Verity", 1142},
+    // Highscore{"Jensen Huang", 1102},
+    // Highscore{"Sam Altman", 999},
+    // Highscore{"Jack Black", 866},
+    // Highscore{"Donald Duck", 666},
+    // Highscore{"MrBeast", 232},
+    // Highscore{"Horror Skunx", 120},
+    // Highscore{"Captain Sparklez", 50},
+    // Highscore{"Judelow", 5},
+    // Highscore{"Elon Musk", 3},
 };
 
 void LoadHighscoreProfiles();
