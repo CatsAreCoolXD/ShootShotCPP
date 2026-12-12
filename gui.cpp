@@ -197,6 +197,11 @@ void DrawStore(StoreCatalogue* store, Player& player, cg::Font* descriptionFont,
     if (enableAddictingElements && store->storeId != ModifierStoreId && cg::GUIButton("Sacrifice", sacButtonPos, sacButtonSize) && canClickButtons)
         sacrificing = !sacrificing;
 
+    if (store->storeId == CharacterStoreId){
+        cg::Text("Coin value multiplies per rarity:\n- Common: 1x\n- Rare: 1.5x\n- Epic: 2x\n- Legendary: 2.5x\n- Mythic: 3x\n- Heavenly: 3.5x",
+            cg::Vec2f(cg::GetWindowSize()) * 0.85f - cg::Vec2f(cg::GetWindowWidth() * 0.05f, 0), FLAG_CENTERED | FLAG_USE_SECONDARY_COLOR);
+    }
+
     if (store->storeId != GunStoreId) return;
 
     /* GUN COMPARISON BARS GUI */

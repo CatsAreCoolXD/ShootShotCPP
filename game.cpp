@@ -350,7 +350,11 @@ void UpdateCoins(Player& player)
 
         if (charId == CIDSkull) realCoinValue -= 2;
         if (charId == CIDLaughing) realCoinValue -= 3;
+
+        realCoinValue += 0.5f * realCoinValue * player.GetCurrentCharacter()->rarity;
         score += realCoinValue + stylePoints;
+
+        std::cout << "Coin Value: " << realCoinValue << std::endl;
 
         NewBackgroundColor();
     }
@@ -446,7 +450,7 @@ void LoadHighscoreProfiles()
     for (Highscore& score : highscores){
         try
         {
-            score.pfp = new cg::Texture(std::string("tex/pfp/" + score.user + ".jpeg").c_str());
+            score.pfp = new cg::Texture(std::string("tex/pfp/" + score.user + ".png").c_str());
             score.pfp->FlipVertically();
             std::cout << "Loaded profile picture for " << score.user << ".\n";
         }
